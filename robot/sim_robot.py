@@ -23,6 +23,19 @@ class SimRobot(Robot):
 
             if info[2] == p.JOINT_REVOLUTE:
                 self.joints.append(j)
-                limits.append([info[8],info[9]])
+                limits.append((info[8],info[9]))
 
         super().__init__(limits) #setup robot too. 
+
+    def _send(self,q: list[float]) -> None:
+        for joint_idx, angle in zip(self.joints, q):
+            p.resetJointState(self.lamp_id, joint_idx, angle)
+
+    def read_joints(self) -> list[float]:
+        curr_rad = [] 
+
+        for j in self.joints:
+            joint_rad = p.getJointState(self.lamp_id, j)[0]
+            curr_rad.append(joint_rad)
+
+        return curr_rad
