@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from limits import j3_range
 
 class Robot(ABC):
     def __init__(self, limits: list[tuple[float,float]]):
@@ -36,7 +37,11 @@ class Robot(ABC):
 
             result.append(max(lo, min(hi, in_q)))
 
-        # TODO: J2/J3 cap (stop the arm stretching out flat)
+        # J3 has to fold when J2 leans forward, or the head hits the base
+        lo, hi = j3_range(result[1], *self.limits[2])
+        result[2] = max(lo, min(hi, result[2]))
+
+        # TODO: reach cap (stop the arm stretching out flat), numbers in docs/robot-limits.md
 
         return result
 

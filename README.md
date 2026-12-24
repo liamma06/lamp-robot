@@ -29,7 +29,6 @@ Work in progress.
 - Print the fit test and check it with a real servo
 - Design the electronics mounts in the base
 - Print the rest of the parts
-- Re-export the sim meshes and URDF from the new CAD
 - Wire the servo bus, LED ring and audio, then bring up the Pi
 - Write the servo driver, with calibration and torque limits
 - Build the perception and behaviour code (face tracking, object memory)

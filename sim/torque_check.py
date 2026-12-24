@@ -2,7 +2,7 @@
 import itertools
 import numpy as np
 import pybullet as p
-from run_sim import load
+from run_sim import load, j3_range
 
 STALL_NM = 2.94      # STS3215 at 12 V (~30 kg*cm); same as the URDF effort limit
 RATED_NM = 0.98      # rated/continuous torque at 12 V (~10 kg*cm): can hold indefinitely
@@ -24,6 +24,8 @@ if __name__ == "__main__":
     grid = [np.linspace(lo, hi, 7) for lo, hi in lims]
     worst, where = np.zeros(6), [None] * 6
     for q2, q3, q4, q5 in itertools.product(grid[1], grid[2], grid[3], grid[4]):
+        lo3, hi3 = j3_range(q2, *lims[2])
+        q3 = max(lo3, min(hi3, q3))      # same rule the robot code uses
         t = torques([0, q2, q3, q4, q5, 0])
         for i in range(6):
             if t[i] > worst[i]:

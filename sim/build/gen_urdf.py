@@ -29,16 +29,20 @@ LINKS = {  # link: components
     "upper_arm": ["J3 upper arm^main-1", "STS3215_c.step-3", "STS3215_c.step-4"],
     "roll": ["Servo arm 2 con-1", "STS3215_c.step-5"],
     "yoke": ["J5 yoke^main-1", "STS3215_c.step-6"],
-    "head": ["head front^main-1"],
+    "head": ["head front^main-1", "carrier plate^main-1", "camera clamp^main-1", "front cover^main-1"],
 }
+# parts that are not in the CAD (estimates, weigh the real ones): kg per link
+CABLES_KG = {"lower_arm": 0.030, "upper_arm": 0.045, "roll": 0.008, "yoke": 0.008}   # cables and screws, put at the link's center of mass
+HEAD_KG = 0.057                      # LED ring 12 g, camera 30 g, wires and screws 15 g
+HEAD_AT = np.array([0, -0.012, 0])   # where it sits, in the head part's own frame (m)
 # joint: (parent, child, mate-axis source, limits deg relative to zero)
 JOINTS = [
     ("J1", "base", "turntable", "Concentric1", "J1 angle", (-150, 150)),
-    ("J2", "turntable", "lower_arm", "Concentric3", "J2 angle", (-60, 42)),   # +42: lower arm hits base at +46.5 (measured in CAD), ~4 deg margin
+    ("J2", "turntable", "lower_arm", "Concentric3", "J2 angle", (-150, 42)),  # past -20 J3 has to fold too, see robot/limits.py. +42: lower arm hits base at +46.5 (measured in CAD), ~4 deg margin
     ("J3", "lower_arm", "upper_arm", "Concentric4", "J3 angle", (-30, 140)),
     ("J4", "upper_arm", "roll", "Concentric6", "J4 angle", (-170, 170)),
     ("J5", "roll", "yoke", "Concentric8", "J5 angle", (-70, 70)),
-    ("J6", "yoke", "head", "Concentric9", "J6 angle", (-170, 170)),
+    ("J6", "yoke", "head", "Concentric9", "J6 angle", (-60, 60)),   # parts turn 170, but past ~60 the yoke rubs the camera cable
 ]
 REP = {"J1 angle": "Servo bottom-1", "J2 angle": "J2 lower arm^main-1", "J3 angle": "J3 upper arm^main-1",
        "J4 angle": "Servo arm 2 con-1", "J5 angle": "J5 yoke^main-1", "J6 angle": "head front^main-1"}
@@ -65,6 +69,11 @@ for name, comps in LINKS.items():
         if is_servo(c): I = I * SERVO_KG / m; m = SERVO_KG
         R = np.array(tf[c]["R"]); t = np.array(tf[c]["t"])
         ms.append(m); coms.append(R @ np.array(mass[c]["com_local"]) + t); Is.append(R @ I @ R.T)
+    if name == "head":
+        h = tf["head front^main-1"]
+        ms.append(HEAD_KG); coms.append(np.array(h["R"]) @ HEAD_AT + np.array(h["t"])); Is.append(np.zeros((3, 3)))
+    if name in CABLES_KG:
+        ms.append(CABLES_KG[name]); coms.append(sum(m * c for m, c in zip(ms, coms)) / sum(ms[:len(coms)])); Is.append(np.zeros((3, 3)))
     M = sum(ms); com = sum(m * c for m, c in zip(ms, coms)) / M
     I = sum(Ii + m * ((np.dot(c - com, c - com)) * np.eye(3) - np.outer(c - com, c - com)) for Ii, m, c in zip(Is, ms, coms))
     link[name] = (M, com, I)

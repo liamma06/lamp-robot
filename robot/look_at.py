@@ -3,7 +3,8 @@ from kinematics import JOINTS, fk, rot
 from motion import move_to
 
 J5_LIMIT = 1.22173     # rad (70 deg), the wrist can only tilt this far
-ROLL_LIMIT = 2.96706   # rad (170 deg), J4 and J6 can't spin past this (so never through 180)
+ROLL_LIMIT = 2.96706   # rad (170 deg), J4 can't spin past this (so never through 180)
+J6_LIMIT = 1.04720     # rad (60 deg), past this the yoke rubs the camera cable
 FOV_HALF = np.radians(30)  # camera half field of view: a target inside is already "seen"
 MAX_ROLL = np.radians(35)  # a head-only glance may roll J4/J6 this much, more looks like a twist
 POSTURE = list(np.radians([0, -20, 15, 0, 0, 0]))  # default arm pose (option C in test_videos/posture_options.png)
@@ -102,7 +103,7 @@ def wrist_solve(q: list[float], target) -> list[float]:
         # 2) J6: roll the head so its up matches world up as closely as possible
         q[5] = 0.0
         R_head = fk(q)[5][1]
-        q[5] = closest_turn(angle_about(R_head @ a6, R_head @ UP, UP), start[5], ROLL_LIMIT)
+        q[5] = closest_turn(angle_about(R_head @ a6, R_head @ UP, UP), start[5], J6_LIMIT)
 
     return q
 

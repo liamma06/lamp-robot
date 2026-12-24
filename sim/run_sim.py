@@ -1,8 +1,12 @@
 """Load the lamp, sweep each joint through its limits, report self-collisions.
 Usage: python run_sim.py        (headless)   |   python run_sim.py --gui"""
 import sys, time
+from pathlib import Path
 import pybullet as p
 import pybullet_data
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "robot"))
+from limits import j3_range  # noqa: E402  (J3 has to fold when J2 leans forward)
 
 GUI = "--gui" in sys.argv
 
@@ -32,12 +36,18 @@ def sweep(robot, joints, steps=60):
         name, lo, hi = info[1].decode(), info[8], info[9]
         bad = 0
         for k in range(steps + 1):
-            p.resetJointState(robot, j, lo + (hi - lo) * k / steps)
+            angle = lo + (hi - lo) * k / steps
+            p.resetJointState(robot, j, angle)
+            if name == "J2":   # keep J3 at 0 if that is allowed, else fold it just enough
+                j3 = joints[2]
+                lo3, hi3 = j3_range(angle, *p.getJointInfo(robot, j3)[8:10])
+                p.resetJointState(robot, j3, max(lo3, min(hi3, 0)))
             p.performCollisionDetection()
             bad += bool(self_collisions(robot))
             if GUI:
                 time.sleep(0.01)
-        p.resetJointState(robot, j, 0)
+        for i in joints:
+            p.resetJointState(robot, i, 0)
         print(f"{name:4s} [{lo:+.2f}, {hi:+.2f}] rad  self-collision poses: {bad}")
 
 

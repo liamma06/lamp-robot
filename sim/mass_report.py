@@ -10,10 +10,12 @@ import trimesh
 
 HERE = Path(__file__).parent
 PARTS = ["base cover^main-1", "base plate^main-2", "J2 lower arm^main-1", "J3 upper arm^main-1",
-         "Servo bottom-1", "Servo arm 2 con-1", "J5 yoke^main-1", "head front^main-1"]
+         "Servo bottom-1", "Servo arm 2 con-1", "J5 yoke^main-1", "head front^main-1",
+         "carrier plate^main-1", "camera clamp^main-1", "front cover^main-1"]
 LINK = {"base cover^main-1": "base", "base plate^main-2": "base", "Servo bottom-1": "turntable",
         "J2 lower arm^main-1": "lower_arm", "J3 upper arm^main-1": "upper_arm",
-        "Servo arm 2 con-1": "roll", "J5 yoke^main-1": "yoke", "head front^main-1": "head"}
+        "Servo arm 2 con-1": "roll", "J5 yoke^main-1": "yoke", "head front^main-1": "head",
+        "carrier plate^main-1": "head", "camera clamp^main-1": "head", "front cover^main-1": "head"}
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--walls", type=int, default=4)

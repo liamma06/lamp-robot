@@ -3,51 +3,51 @@
 <!-- Visual = merged CAD meshes per link; collision = convex hull of each link mesh. -->
 <robot name="lamp">
   <link name="base">
-    <inertial><origin xyz="-0.001874030 0.000000242 0.025207253" rpy="0 0 0"/><mass value="0.592285"/>
-      <inertia ixx="0.00183023" ixy="0.00000000" ixz="0.00002150" iyy="0.00180234" iyz="-0.00000001" izz="0.00318586"/></inertial>
+    <inertial><origin xyz="-0.003522586 0.000168288 0.028793925" rpy="0 0 0"/><mass value="0.575443"/>
+      <inertia ixx="0.00198680" ixy="-0.00000031" ixz="-0.00000145" iyy="0.00206328" iyz="-0.00000272" izz="0.00339349"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/base.stl"/></geometry><material name="base"><color rgba="0.55 0.55 0.58 1"/></material></visual>
     <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/base_hull.stl"/></geometry></collision>
   </link>
   <link name="turntable">
-    <inertial><origin xyz="-0.000036701 0.001129153 0.024487040" rpy="0 0 0"/><mass value="0.069587"/>
-      <inertia ixx="0.00002100" ixy="0.00000002" ixz="0.00000001" iyy="0.00001777" iyz="-0.00000033" izz="0.00001207"/></inertial>
+    <inertial><origin xyz="-0.000036065 0.001100354 0.024067521" rpy="0 0 0"/><mass value="0.070955"/>
+      <inertia ixx="0.00002192" ixy="0.00000002" ixz="0.00000001" iyy="0.00001855" iyz="-0.00000038" izz="0.00001249"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/turntable.stl"/></geometry><material name="turntable"><color rgba="0.35 0.35 0.4 1"/></material></visual>
     <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/turntable_hull.stl"/></geometry></collision>
   </link>
   <link name="lower_arm">
-    <inertial><origin xyz="-0.065616232 0.000352648 0.037880330" rpy="0 0 0"/><mass value="0.073846"/>
-      <inertia ixx="0.00004243" ixy="-0.00000043" ixz="0.00004439" iyy="0.00010820" iyz="0.00000031" izz="0.00009368"/></inertial>
+    <inertial><origin xyz="-0.065618890 0.000287915 0.037882331" rpy="0 0 0"/><mass value="0.113978"/>
+      <inertia ixx="0.00005011" ixy="-0.00000082" ixz="0.00005147" iyy="0.00012761" iyz="0.00000053" izz="0.00010954"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/lower_arm.stl"/></geometry><material name="lower_arm"><color rgba="0.95 0.75 0.25 1"/></material></visual>
     <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/lower_arm_hull.stl"/></geometry></collision>
   </link>
   <link name="upper_arm">
-    <inertial><origin xyz="0.041343702 -0.004053389 0.030044653" rpy="0 0 0"/><mass value="0.173758"/>
-      <inertia ixx="0.00007661" ixy="0.00001820" ixz="-0.00008267" iyy="0.00031854" iyz="0.00000591" izz="0.00030282"/></inertial>
+    <inertial><origin xyz="0.041385536 -0.003643922 0.029971556" rpy="0 0 0"/><mass value="0.219009"/>
+      <inertia ixx="0.00007571" ixy="0.00002996" ixz="-0.00008086" iyy="0.00032035" iyz="0.00000793" izz="0.00030539"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/upper_arm.stl"/></geometry><material name="upper_arm"><color rgba="0.95 0.6 0.2 1"/></material></visual>
     <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/upper_arm_hull.stl"/></geometry></collision>
   </link>
   <link name="roll">
-    <inertial><origin xyz="0.024093589 -0.000545446 0.004059878" rpy="0 0 0"/><mass value="0.072650"/>
-      <inertia ixx="0.00001389" ixy="0.00000023" ixz="-0.00000145" iyy="0.00001884" iyz="0.00000003" izz="0.00002213"/></inertial>
+    <inertial><origin xyz="0.026537161 -0.000526088 0.004683738" rpy="0 0 0"/><mass value="0.081553"/>
+      <inertia ixx="0.00001427" ixy="0.00000026" ixz="-0.00000161" iyy="0.00001965" iyz="0.00000004" izz="0.00002310"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/roll.stl"/></geometry><material name="roll"><color rgba="0.3 0.3 0.35 1"/></material></visual>
     <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/roll_hull.stl"/></geometry></collision>
   </link>
   <link name="yoke">
-    <inertial><origin xyz="0.032744323 0.002082389 -0.005217292" rpy="0 0 0"/><mass value="0.078388"/>
-      <inertia ixx="0.00002101" ixy="0.00000000" ixz="-0.00000124" iyy="0.00002411" iyz="-0.00000002" izz="0.00001895"/></inertial>
+    <inertial><origin xyz="0.033992192 0.001776460 -0.005335224" rpy="0 0 0"/><mass value="0.094670"/>
+      <inertia ixx="0.00002480" ixy="-0.00000010" ixz="0.00000054" iyy="0.00002838" iyz="0.00000002" izz="0.00002346"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/yoke.stl"/></geometry><material name="yoke"><color rgba="0.9 0.45 0.25 1"/></material></visual>
     <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/yoke_hull.stl"/></geometry></collision>
   </link>
   <link name="head">
-    <inertial><origin xyz="0.009500523 -0.002167582 -0.000000000" rpy="0 0 0"/><mass value="0.038286"/>
-      <inertia ixx="0.00005961" ixy="0.00000078" ixz="0.00000000" iyy="0.00003305" iyz="-0.00000000" izz="0.00003284"/></inertial>
+    <inertial><origin xyz="0.020736333 -0.000780668 -0.000001213" rpy="0 0 0"/><mass value="0.124108"/>
+      <inertia ixx="0.00008596" ixy="-0.00000110" ixz="-0.00000000" iyy="0.00005150" iyz="-0.00000000" izz="0.00005053"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/head.stl"/></geometry><material name="head"><color rgba="0.95 0.95 0.9 1"/></material></visual>
     <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/links/head_hull.stl"/></geometry></collision>
   </link>
-  <joint name="J1" type="revolute"><parent link="base"/><child link="turntable"/><origin xyz="-0.000005000 -0.000000000 0.050450000" rpy="0 0 0"/><axis xyz="-0.000000000 -0.000000000 -1.000000000"/><limit lower="-2.617994" upper="2.617994" effort="2.94" velocity="4.5"/></joint>
-  <joint name="J2" type="revolute"><parent link="turntable"/><child link="lower_arm"/><origin xyz="-0.000037169 0.000000000 0.040110000" rpy="0 0 0"/><axis xyz="0.008726535 -0.999961923 0.000000000"/><limit lower="-1.047198" upper="0.733038" effort="2.94" velocity="4.5"/></joint>
-  <joint name="J3" type="revolute"><parent link="lower_arm"/><child link="upper_arm"/><origin xyz="-0.131207845 0.000000000 0.075750000" rpy="0 0 0"/><axis xyz="0.008726535 -0.999961923 0.000000000"/><limit lower="-0.523599" upper="2.443461" effort="2.94" velocity="4.5"/></joint>
-  <joint name="J4" type="revolute"><parent link="upper_arm"/><child link="roll"/><origin xyz="0.102328652 0.001432046 0.045652538" rpy="0 0 0"/><axis xyz="-0.984770255 -0.008593960 -0.173648178"/><limit lower="-2.967060" upper="2.967060" effort="2.94" velocity="4.5"/></joint>
-  <joint name="J5" type="revolute"><parent link="roll"/><child link="yoke"/><origin xyz="0.039951124 -0.001432046 0.006793210" rpy="0 0 0"/><axis xyz="-0.008726535 0.999961923 0.000000000"/><limit lower="-1.221730" upper="1.221730" effort="2.94" velocity="4.5"/></joint>
-  <joint name="J6" type="revolute"><parent link="yoke"/><child link="head"/><origin xyz="0.052656092 0.002281922 0.007411704" rpy="0 0 0"/><axis xyz="-0.999961923 -0.008726535 0.000000000"/><limit lower="-2.967060" upper="2.967060" effort="2.94" velocity="4.5"/></joint>
+  <joint name="J1" type="revolute"><parent link="base"/><child link="turntable"/><origin xyz="-0.000005000 0.000000000 0.060450000" rpy="0 0 0"/><axis xyz="-0.000000000 -0.000000000 -1.000000000"/><limit lower="-2.617994" upper="2.617994" effort="2.94" velocity="4.5"/></joint>
+  <joint name="J2" type="revolute"><parent link="turntable"/><child link="lower_arm"/><origin xyz="-0.000037403 0.000000000 0.040110000" rpy="0 0 0"/><axis xyz="0.008726535 -0.999961923 0.000000000"/><limit lower="-2.617994" upper="0.733038" effort="2.94" velocity="4.5"/></joint>
+  <joint name="J3" type="revolute"><parent link="lower_arm"/><child link="upper_arm"/><origin xyz="-0.131207653 0.000000000 0.075750000" rpy="0 0 0"/><axis xyz="0.008726535 -0.999961923 0.000000000"/><limit lower="-0.523599" upper="2.443461" effort="2.94" velocity="4.5"/></joint>
+  <joint name="J4" type="revolute"><parent link="upper_arm"/><child link="roll"/><origin xyz="0.099689556 0.001859000 0.044903500" rpy="0 0 0"/><axis xyz="-0.984770255 -0.008593960 -0.173648178"/><limit lower="-2.967060" upper="2.967060" effort="2.94" velocity="4.5"/></joint>
+  <joint name="J5" type="revolute"><parent link="roll"/><child link="yoke"/><origin xyz="0.042792520 -0.001859000 0.007547500" rpy="0 0 0"/><axis xyz="-0.008726535 0.999961923 0.000000000"/><limit lower="-1.221730" upper="1.221730" effort="2.94" velocity="4.5"/></joint>
+  <joint name="J6" type="revolute"><parent link="yoke"/><child link="head"/><origin xyz="0.050758980 0.001947000 0.007412000" rpy="0 0 0"/><axis xyz="-0.999961923 -0.008726535 0.000000000"/><limit lower="-1.047198" upper="1.047198" effort="2.94" velocity="4.5"/></joint>
 </robot>

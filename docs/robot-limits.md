@@ -5,30 +5,32 @@ Angles are in degrees from the CAD pose, with the same signs as `sim/lamp.urdf`.
 
 ## Joint range
 
-| Joint | Moves | Min | Max | Min, max (rad) | Now in the URDF |
-|---|---|---|---|---|---|
-| J1 | Base turn | -150 | 150 | -2.618, 2.618 | Same |
-| J2 | Shoulder, negative leans forward | -150, only with J3 folded (below) | 42 | -2.618, 0.733 | -60 to 42 |
-| J3 | Elbow | -30, higher when J2 leans (below) | 140 | -0.524, 2.443 | Same |
-| J4 | Forearm roll | -170 | 170 | -2.967, 2.967 | Same |
-| J5 | Head up and down | -70 | 70 | -1.222, 1.222 | Same |
-| J6 | Head roll | -60 | 60 | -1.047, 1.047 | -170 to 170 |
+| Joint | Moves | Min | Max | Min, max (rad) |
+|---|---|---|---|---|
+| J1 | Base turn | -150 | 150 | -2.618, 2.618 |
+| J2 | Shoulder, negative leans forward | -150, only with J3 folded (below) | 42 | -2.618, 0.733 |
+| J3 | Elbow | -30, higher when J2 leans (below) | 140 | -0.524, 2.443 |
+| J4 | Forearm roll | -170 | 170 | -2.967, 2.967 |
+| J5 | Head up and down | -70 | 70 | -1.222, 1.222 |
+| J6 | Head roll | -60 | 60 | -1.047, 1.047 |
 
-- J6: the parts can turn 170, but past about 60 the yoke rubs the camera cable. `look.py` uses `ROLL_LIMIT` for both J4 and J6, so J6 needs its own limit
+These are in `sim/lamp.urdf`, and the robot code reads them from there.
+
+- J6: the parts can turn 170, but past about 60 the yoke rubs the camera cable. `look_at.py` has its own `J6_LIMIT` for this
 - J1 and J4: keep these within the range so the cables don't wind up. Never go through 180
 
 ### J3 has to fold when J2 leans forward
 
-Smallest J3 that doesn't hit anything, with J4, J5 and J6 at 0. Add about 5 degrees and interpolate between rows.
+Smallest J3 that doesn't hit anything, with J4, J5 and J6 at 0. `robot/limits.py` has this table, adds 5 degrees, and `clamp` in `base.py` uses it on every pose.
 
 | J2 | 0 or more | -20 | -40 | -60 | -80 | -90 | -100 | -110 | -120 | -130 | -140 | -150 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Min J3 | -30 | -24 | -14 | -4 | 2 | 4 | 24 | 46 | 66 | 86 | 104 | 122 |
 
-At J2 above 30, keep J3 at 130 or less.
+At J2 above 30, J3 stops at 125.
 
 ## Keep-out rule
-Keep the head center at least 160 mm above the bottom of the base. 4,000 random poses above that height had no collisions. Lower poses can hit the base or the table, so check those one by one.
+Keep the head center at least 160 mm above the bottom of the base. 4,000 random poses above that height had no collisions. Lower poses can hit the base or the table, so check those one by one. **The code doesn't do this yet.**
 This checks poses, not the path between two poses.
 
 ## Reach
@@ -63,19 +65,8 @@ Head center, forward from the middle of the base, with about 82 g of parts in th
 - 4096 ticks per turn, center 2048: `ticks = 2048 + sign * degrees * 4096 / 360 + offset`
 - Set each servo to 2048 before its horn goes on, with the joint in the CAD pose. The sign and offset per joint come from calibration
 
-## New joint positions
-The base got 10 mm taller and S4 to S6 moved a little, so `JOINTS` in `robot/kinematics.py` and the URDF are out of date. The axis directions didn't change. Offsets from the parent joint, in meters:
-
-| Joint | x | y | z |
-|---|---|---|---|
-| J1 | -0.000005 | 0.000000 | 0.060450 |
-| J2 | -0.000037 | 0.000000 | 0.040110 |
-| J3 | -0.131208 | 0.000000 | 0.075750 |
-| J4 | 0.100663 | 0.001868 | 0.045075 |
-| J5 | 0.041819 | -0.001866 | 0.007376 |
-| J6 | 0.052457 | 0.001960 | 0.007412 |
-
-Change these together with the sim meshes, so the code and the sim keep matching.
+## Joint positions
+`sim/lamp.urdf` and `JOINTS` in `robot/kinematics.py` match the CAD from Dec 24 (60 mm base, head parts in). When the CAD changes, rebuild the URDF (see `sim/README.md`) and copy the new numbers into `JOINTS`.
 
 ## Check on the real lamp
 - [ ] Weigh the finished head and base, then redo the reach and tipping numbers

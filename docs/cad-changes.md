@@ -51,4 +51,4 @@ See [robot-limits.md](robot-limits.md).
 
 The ring and camera sizes come from listings. Measure the real ones before printing the carrier plate and clamp.
 
-The sim meshes and URDF still match the CAD from before these changes.
+The sim meshes and URDF match these changes.
