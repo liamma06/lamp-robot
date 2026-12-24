@@ -10,7 +10,7 @@ Servos are S1 (base) to S6 (head).
 | Roll bracket | S5 pocket clearance, plate 4.15 mm (was 2.65), M3 head recesses 6.0 mm wide |
 | Yoke | S5 opening 37.25 mm, S6 pocket 25.23 mm wide, side walls 4 mm (was 2), S6 tabs joined to the ledges |
 | Turntable | Plate 3.5 mm (was 2.5), M3 head recesses 2.5 mm deep |
-| Base cover | 20 mm cable hole, 4 insert holes, S1 tabs joined to the end plate |
+| Base cover | 60 mm tall (was 50), 54 mm inside. 6 mm roof (was 15) with a ring around S1. 16 vent slots, 25 mm cable hole, 50 x 30 mm side window, 4 insert holes, S1 tabs joined to the end plate |
 | Base plate | 4 M3 screw holes with head recesses |
 | Outside M2 counterbores | Removed on S1, S2, S3 and S5 |
 | M3 holes | All 3.4 mm |

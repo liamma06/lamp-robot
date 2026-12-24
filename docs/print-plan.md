@@ -9,7 +9,7 @@ Bambu Lab H2D, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25% infill, textured plate
 | Lower arm | PETG | Long edge down | No |
 | Turntable | PETG | Boss down | Outer rim |
 | Upper arm | PETG | S4 end down, with a brim | Yes |
-| Base cover | PLA | Upside down | S1 pocket |
+| Base cover | PETG | Upside down | S1 pocket |
 | Base plate | PLA | Upside down | No |
 | Lamp head | PLA | Flat back down | No |
 
