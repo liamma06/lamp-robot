@@ -18,7 +18,7 @@ Work in progress.
 ## Repo layout
 
 - `3D_assets/`: SolidWorks parts and assemblies (`main.SLDASM`), `external/` vendor models, `print/` print files
-- `schematic/`: KiCad electronics
+- `schematic/`: KiCad electronics, `lelamp-v2/` is the current wiring, `lelamp/` is the first version
 - `sim/`: PyBullet simulation (see [sim/README.md](sim/README.md))
 - `robot/`: motion, kinematics and look-at code
 - `docs/`: [CAD changes](docs/cad-changes.md), [print plan](docs/print-plan.md) and [robot limits for the code](docs/robot-limits.md)
