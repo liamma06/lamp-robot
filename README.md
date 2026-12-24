@@ -1,6 +1,6 @@
 # lamp-robot
 
-A 6-axis expressive lamp robot. It notices people, tries to get their attention, remembers objects it sees, and answers questions about them by voice.
+A 6-axis expressive lamp robot. It notices people, tries to get their attention, and remembers objects it sees.
 
 Work in progress.
 
@@ -17,15 +17,19 @@ Work in progress.
 
 ## Repo layout
 
-- `3D_assets/`: SolidWorks parts and assemblies (`main.SLDASM`), plus `external/` vendor models
+- `3D_assets/`: SolidWorks parts and assemblies (`main.SLDASM`), `external/` vendor models, `print/` print files
 - `schematic/`: KiCad electronics
 - `sim/`: PyBullet simulation (see [sim/README.md](sim/README.md))
+- `robot/`: motion, kinematics and look-at code
+- `docs/`: [CAD changes](docs/cad-changes.md) and [print plan](docs/print-plan.md)
 - `images/`: build photos, schematic images, demo GIF and video
 
 ## Next steps
 
-- Write the URDF and a PyBullet sim to test joint limits and motion
-- Re-run the torque check on the final dimensions
-- Order parts and print the arms and base
+- Print the fit test and check it with a real servo
+- Design the electronics mounts in the base and head
+- Print the rest of the parts
+- Re-export the sim meshes and URDF from the new CAD
 - Wire the servo bus, LED matrix and audio, then bring up the Pi
-- Build the perception and voice pipeline (face tracking, object memory, Q&A)
+- Write the servo driver, with calibration and torque limits
+- Build the perception and behaviour code (face tracking, object memory)
