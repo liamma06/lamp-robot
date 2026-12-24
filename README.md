@@ -21,15 +21,15 @@ Work in progress.
 - `schematic/`: KiCad electronics
 - `sim/`: PyBullet simulation (see [sim/README.md](sim/README.md))
 - `robot/`: motion, kinematics and look-at code
-- `docs/`: [CAD changes](docs/cad-changes.md) and [print plan](docs/print-plan.md)
+- `docs/`: [CAD changes](docs/cad-changes.md), [print plan](docs/print-plan.md) and [robot limits for the code](docs/robot-limits.md)
 - `images/`: build photos, schematic images, demo GIF and video
 
 ## Next steps
 
 - Print the fit test and check it with a real servo
-- Design the electronics mounts in the base and head
+- Design the electronics mounts in the base
 - Print the rest of the parts
 - Re-export the sim meshes and URDF from the new CAD
-- Wire the servo bus, LED matrix and audio, then bring up the Pi
+- Wire the servo bus, LED ring and audio, then bring up the Pi
 - Write the servo driver, with calibration and torque limits
 - Build the perception and behaviour code (face tracking, object memory)

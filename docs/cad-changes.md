@@ -47,11 +47,7 @@ Lamp head: 3 x M3x8 (carrier plate to posts), 2 x M2x6 (camera clamp), 3 x M2x6 
 9. Ring, camera and clamp onto the carrier plate, then the plate onto the posts, then the front cover
 
 ## Limits to set in software
-- S5 torque about 0.3 N·m. Full stall can break the yoke and roll bracket
-- S2 about 1.5 N·m, S3 about 1.0 N·m
-- Keep the head center at least 160 mm above the table
-- S6 (head roll) within 60 degrees each way, or the yoke rubs the camera cable
-- Head within 23 cm of the base center for long holds, 29 cm for short moves
+See [robot-limits.md](robot-limits.md).
 
 The ring and camera sizes come from listings. Measure the real ones before printing the carrier plate and clamp.
 
