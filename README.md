@@ -4,9 +4,9 @@ A 6-axis expressive lamp robot. It notices people, tries to get their attention,
 
 Work in progress.
 
-![Lamp robot 3D demo](images/build/lamp-robot-3d.gif)
+![The lamp wakes up, waves back, gets a pat and lights a book](images/build/lamp-robot.gif)
 
-[Full-quality video (mp4)](https://github.com/liamma06/lamp-robot/raw/main/images/build/lamp-robot-3d.mp4)
+*3D render from the CAD, not real footage.* [Watch with sound (mp4)](https://github.com/liamma06/lamp-robot/raw/main/images/build/lamp-robot.mp4)
 
 - [Build journal](https://docs.google.com/document/d/1FafV6sYWJsIyEPJD50v6SspsQr1C0WBp2hjmtgFsbPM/edit?usp=sharing)
 - [Bill of materials (BOM)](https://docs.google.com/spreadsheets/d/1V-kWyB_abHdd5QoXr_BD3az193OaC49rbLtoEylhK_0/edit?usp=sharing)
