@@ -4,13 +4,14 @@ Video: `look_at_tests_BC.mp4`. Posture J2/J3 = -10/8 deg, FOV half = 30 deg, max
 
 | Test | Target (m) | How | J1 | J4 | J5 | J6 | Aim error |
 |---|---|---|---|---|---|---|---|
-| 1 straight ahead | (0.6, 0.0, 0.35) | glance | 0 | -4 | -13 | 4 | 0.05 deg |
-| 2 15deg left - in view | (0.58, 0.155, 0.35) | turn | -15 | -4 | -13 | 4 | 0.04 deg |
-| 3 a bit up - in view | (0.58, 0.0, 0.55) | turn | 0 | -0 | -31 | 0 | 0.02 deg |
-| 4 45deg left - out of view | (0.42, 0.42, 0.35) | turn | -45 | -5 | -13 | 5 | 0.08 deg |
-| 5 90deg left | (0.0, 0.6, 0.35) | turn | -90 | -4 | -13 | 4 | 0.04 deg |
-| 6 15deg right of that | (0.155, 0.58, 0.35) | turn | -75 | -4 | -13 | 4 | 0.04 deg |
-| 7 60deg right | (0.3, -0.52, 0.35) | turn | 60 | -4 | -13 | 4 | 0.04 deg |
-| 8 high up | (0.4, -0.1, 0.75) | turn | 14 | -0 | -55 | 0 | 0.03 deg |
-| 9 low down | (0.55, 0.0, 0.05) | turn | 0 | 0 | 18 | -1 | 0.06 deg |
-| 10 behind - J1 at its limit | (-0.55, 0.15, 0.35) | turn | -150 | 75 | -24 | -78 | 0.56 deg |
+| 1 desk ahead | (0.5, 0.0, 0.02) | glance | 0 | 0 | 24 | -0 | 0.03 deg |
+| 2 desk - glance left | (0.5, 0.13, 0.02) | glance | 0 | -24 | 27 | 27 | 0.23 deg |
+| 3 desk ahead | (0.5, 0.0, 0.02) | glance | 0 | 0 | 24 | -0 | 0.01 deg |
+| 4 desk - glance right | (0.5, -0.13, 0.02) | glance | 0 | 24 | 27 | -27 | 0.24 deg |
+| 5 face ahead - out of view | (0.55, 0.0, 0.6) | turn | 0 | -0 | -36 | 0 | 0.04 deg |
+| 6 face - glance left | (0.55, 0.15, 0.6) | glance | 0 | 28 | -38 | -34 | 0.29 deg |
+| 7 face ahead | (0.55, 0.0, 0.6) | glance | 0 | -0 | -36 | 0 | 0.02 deg |
+| 8 face - glance right | (0.55, -0.15, 0.6) | glance | 0 | -28 | -39 | 34 | 0.29 deg |
+| 9 level ahead | (0.6, 0.0, 0.25) | turn | 0 | 2 | -2 | -2 | 0.05 deg |
+| 10 level left - body turns | (0.6, 0.16, 0.25) | turn | -15 | 2 | -2 | -2 | 0.01 deg |
+| 11 45deg left - out of view | (0.42, 0.42, 0.3) | turn | -45 | 5 | -7 | -5 | 0.04 deg |
