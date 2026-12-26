@@ -1,5 +1,6 @@
+import time
 from abc import ABC, abstractmethod
-from limits import j3_range
+from limits import MAX_DT, clamp, safe_pose
 
 class Robot(ABC):
     def __init__(self, limits: list[tuple[float,float]]):
@@ -7,6 +8,8 @@ class Robot(ABC):
             limits: 6 j1 -> j6 (min,max) pairs in radians 
         """
         self.limits = limits 
+        self.last_q = None    # last pose sent
+        self.last_time = 0.0
 
     @abstractmethod
     def _send(self, q: list[float]) -> None:
@@ -26,33 +29,20 @@ class Robot(ABC):
         """
             force each angle inside its limits 
         """
-        if len(q) != len(self.limits):
-            raise ValueError(f"Need 6 inputs")
-
-        result = []
-
-        for in_q , limit in zip(q, self.limits):
-            hi = limit[1]
-            lo = limit[0]
-
-            result.append(max(lo, min(hi, in_q)))
-
-        # J3 has to fold when J2 leans forward, or the head hits the base
-        lo, hi = j3_range(result[1], *self.limits[2])
-        result[2] = max(lo, min(hi, result[2]))
-
-        # TODO: reach cap (stop the arm stretching out flat), numbers in docs/robot-limits.md
-
-        return result
-
+        return clamp(q, self.limits)
 
     def write_joints(self, q: list[float]) -> None:
         """
-            script to call clamps before send 
+            every move goes through here, so every move is checked by safe_pose.
+            one call only moves a small step: use move_to to go to a pose
         """
-        if len(q) != len(self.limits):
-            raise ValueError(f"Need 6 inputs")
+        now = time.monotonic()
+        dt = now - self.last_time
 
-        clamped_q = self.clamp(q)
-        self._send(clamped_q)
+        if self.last_q is None or dt > MAX_DT:  # first write or after a pause: check where the lamp really is
+            self.last_q = self.read_joints()
+            dt = min(dt, MAX_DT)
 
+        self.last_q = safe_pose(q, self.last_q, dt, self.limits)
+        self.last_time = now
+        self._send(self.last_q)

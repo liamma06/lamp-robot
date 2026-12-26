@@ -2,9 +2,6 @@ import numpy as np
 from kinematics import JOINTS, fk, rot
 from motion import move_to
 
-J5_LIMIT = 1.22173     # rad (70 deg), the wrist can only tilt this far
-ROLL_LIMIT = 2.96706   # rad (170 deg), J4 can't spin past this (so never through 180)
-J6_LIMIT = 1.04720     # rad (60 deg), past this the yoke rubs the camera cable
 FOV_HALF = np.radians(30)  # camera half field of view: a target inside is already "seen"
 MAX_ROLL = np.radians(35)  # a head-only glance may roll J4/J6 this much, more looks like a twist
 POSTURE = list(np.radians([0, -20, 15, 0, 0, 0]))  # default arm pose (option C in test_videos/posture_options.png)
@@ -63,11 +60,13 @@ def j5_options(a4, a5, d) -> list[float]:
     return options
 
 
-def wrist_solve(q: list[float], target) -> list[float]:
+def wrist_solve(q: list[float], target, limits: list[tuple[float, float]]) -> list[float]:
     """
         keep J1-J3, find J4, J5, J6 so the head points at target (x, y, z metres from the base)
         and stays level. returns a new q.
+        limits = robot.limits. J4-J6 turn the same amount both ways, so only the max is used
     """
+    j4_max, j5_max, j6_max = (hi for _, hi in limits[3:6])
     q = list(q)
     start = list(q)  # where the wrist is now: choose the answer that moves it the least
     a4 = unit(JOINTS[3][1])
@@ -89,11 +88,11 @@ def wrist_solve(q: list[float], target) -> list[float]:
 
             if np.linalg.norm(v - a4 * (a4 @ v)) < 1e-6:  # gimbal lock: any J4 works
                 t4 = start[3]
-            t4 = closest_turn(t4, start[3], ROLL_LIMIT)
+            t4 = closest_turn(t4, start[3], j4_max)
 
             # cost = how far the wrist really has to move, too much tilt is not allowed
             cost = abs(t4 - start[3]) + abs(t5 - start[4])
-            if abs(t5) > J5_LIMIT:
+            if abs(t5) > j5_max:
                 cost += 100
             if best is None or cost < best[0]:
                 best = (cost, t4, t5)
@@ -103,7 +102,7 @@ def wrist_solve(q: list[float], target) -> list[float]:
         # 2) J6: roll the head so its up matches world up as closely as possible
         q[5] = 0.0
         R_head = fk(q)[5][1]
-        q[5] = closest_turn(angle_about(R_head @ a6, R_head @ UP, UP), start[5], J6_LIMIT)
+        q[5] = closest_turn(angle_about(R_head @ a6, R_head @ UP, UP), start[5], j6_max)
 
     return q
 
@@ -126,7 +125,7 @@ def look_at(robot, target, duration: float = 0.5) -> str:
 
     # 1) in view? try moving only the head
     if aim_error(q, target) <= FOV_HALF:
-        glance = wrist_solve(q, target)
+        glance = wrist_solve(q, target, robot.limits)
         small_roll = abs(glance[3]) <= MAX_ROLL and abs(glance[5]) <= MAX_ROLL
         on_target = aim_error(glance, target) < np.radians(2)  # J5 limit can make it miss
         if small_roll and on_target:
@@ -138,6 +137,6 @@ def look_at(robot, target, duration: float = 0.5) -> str:
     q[3] = 0.0
     q[5] = 0.0
     q = robot.clamp(q)                   # J1 limits before solving the wrist
-    q = wrist_solve(q, target)
+    q = wrist_solve(q, target, robot.limits)
     move_to(robot, q, duration)
     return "turn"

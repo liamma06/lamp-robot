@@ -1,6 +1,6 @@
 import time 
+from limits import MAX_SPEED
 
-MAX_SPEED = 1.5 # rad/s 
 RATE = 50 #ticks / s
 
 def smoothstep(t: float) -> float:

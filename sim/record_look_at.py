@@ -15,6 +15,7 @@ import pybullet_data
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "robot"))
 
+import base  # noqa: E402
 import motion  # noqa: E402
 from kinematics import fk  # noqa: E402
 from look_at import look_at, FOV_HALF, MAX_ROLL  # noqa: E402
@@ -51,7 +52,7 @@ TESTS = [
 
 
 class FakeTime:
-    """stands in for the time module inside motion.py: every sleep = 1 video frame"""
+    """stands in for the time module inside motion.py and base.py: every sleep = 1 video frame"""
     def __init__(self, on_frame):
         self.now = 0.0
         self.on_frame = on_frame
@@ -103,10 +104,10 @@ def main():
         frames[0] += 1
 
     raw = []
-    motion.time = FakeTime(render)
+    motion.time = base.time = FakeTime(render)
     motion.RATE = FPS
 
-    robot.write_joints(POSTURE)
+    robot._send(POSTURE)  # jump straight to the start pose
     summary = []
     for label, target in TESTS:
         start = frames[0] / FPS

@@ -1,4 +1,10 @@
 import numpy as np
+from kinematics import fk
+
+MAX_SPEED = 1.5    # rad/s
+MAX_DT = 0.1       # s, longest gap between two writes that counts as one motion
+MIN_HEIGHT = 0.16  # m, head above the bottom of the base
+MAX_REACH = 0.27   # m, head from the middle of the base (keeps J2 under its 1.47 N*m brief-hold limit)
 
 # smallest J3 (deg) that doesn't hit anything for each J2 (deg), from the CAD.
 # leaning J2 forward pushes the head down into the base, so J3 has to fold up with it.
@@ -25,3 +31,46 @@ def j3_range(j2: float, lo: float, hi: float) -> tuple[float, float]:
         hi = min(hi, np.radians(J3_MAX_BACK))
 
     return float(lo), float(hi)
+
+
+def clamp(q: list[float], joint_limits: list[tuple[float, float]]) -> list[float]:
+    """force each angle inside its limits. bad values raise instead of moving the lamp"""
+    if len(q) != len(joint_limits):
+        raise ValueError(f"need {len(joint_limits)} angles, got {len(q)}")
+    if not np.all(np.abs(q) <= 2 * np.pi):  # also catches NaN
+        raise ValueError(f"bad angles (degrees instead of radians?): {q}")
+
+    q = [max(lo, min(hi, a)) for a, (lo, hi) in zip(q, joint_limits)]
+    lo, hi = j3_range(q[1], *joint_limits[2])
+    q[2] = max(lo, min(hi, q[2]))
+    return q
+
+
+def head_position(q: list[float]) -> tuple[float, float]:
+    """(height, reach) of the head in metres"""
+    x, y, z = fk(q)[5][0]
+    return z, np.hypot(x, y)
+
+
+def safe_pose(q: list[float], last_q: list[float], dt: float, joint_limits: list[tuple[float, float]]) -> list[float]:
+    """
+        the pose that is safe to send, dt seconds after last_q.
+        stays at last_q if the head would get too low or too far out.
+    """
+    q = np.array(clamp(q, joint_limits))
+    last = np.array(last_q)
+
+    # too fast: slow every joint by the same amount, so the path keeps its shape
+    biggest = np.abs(q - last).max()
+    if biggest > MAX_SPEED * dt:
+        q = last + (q - last) * MAX_SPEED * dt / biggest
+
+    # outside the safe area, only moves that head back in are allowed
+    height, reach = head_position(q)
+    last_height, last_reach = head_position(last)
+    too_low = height < MIN_HEIGHT and height < last_height
+    too_far = reach > MAX_REACH and reach > last_reach
+    if too_low or too_far:
+        return last.tolist()
+
+    return q.tolist()

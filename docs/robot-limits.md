@@ -16,7 +16,7 @@ Angles are in degrees from the CAD pose, with the same signs as `sim/lamp.urdf`.
 
 These are in `sim/lamp.urdf`, and the robot code reads them from there.
 
-- J6: the parts can turn 170, but past about 60 the yoke rubs the camera cable. `look_at.py` has its own `J6_LIMIT` for this
+- J6: the parts can turn 170, but past about 60 the yoke rubs the camera cable. The URDF limit is set to 60 for this
 - J1 and J4: keep these within the range so the cables don't wind up. Never go through 180
 
 ### J3 has to fold when J2 leans forward
@@ -30,7 +30,7 @@ Smallest J3 that doesn't hit anything, with J4, J5 and J6 at 0. `robot/limits.py
 At J2 above 30, J3 stops at 125.
 
 ## Keep-out rule
-Keep the head center at least 160 mm above the bottom of the base. 4,000 random poses above that height had no collisions. Lower poses can hit the base or the table, so check those one by one. **The code doesn't do this yet.**
+Keep the head center at least 160 mm above the bottom of the base. 4,000 random poses above that height had no collisions. Lower poses can hit the base or the table, so check those one by one. `safe_pose` in `robot/limits.py` stops the lamp before it goes lower, and before the head reaches past 27 cm.
 This checks poses, not the path between two poses.
 
 ## Reach
@@ -58,7 +58,7 @@ Head center, forward from the middle of the base, with about 82 g of parts in th
 - S3 is loaded in almost every pose, so watch its temperature
 
 ## Speed
-- `motion.py` caps moves at 1.5 rad/s. Start slower than that on the real lamp
+- `safe_pose` caps every move at 1.5 rad/s. Start slower than that on the real lamp
 - Servo top speed used in the sim: 4.5 rad/s
 
 ## Servo units
