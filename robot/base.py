@@ -25,6 +25,13 @@ class Robot(ABC):
         """
         pass
 
+    @abstractmethod
+    def set_torque(self, on: bool) -> None:
+        """
+            servos hold their position (on) or go limp (off)
+        """
+        pass
+
     def clamp(self, q: list[float]) -> list[float]:
         """
             force each angle inside its limits 

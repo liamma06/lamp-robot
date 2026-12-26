@@ -4,7 +4,6 @@ from motion import move_to
 
 FOV_HALF = np.radians(30)  # camera half field of view: a target inside is already "seen"
 MAX_ROLL = np.radians(35)  # a head-only glance may roll J4/J6 this much, more looks like a twist
-POSTURE = list(np.radians([0, -20, 15, 0, 0, 0]))  # default arm pose (option C in test_videos/posture_options.png)
 FORWARD = np.array([1.0, 0.0, 0.0])  # the head looks along its own +x
 UP = np.array([0.0, 0.0, 1.0])       # world up
 

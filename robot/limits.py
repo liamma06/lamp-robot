@@ -22,10 +22,10 @@ def j3_range(j2: float, lo: float, hi: float) -> tuple[float, float]:
         lo, hi = the normal J3 limits
     """
     deg = np.degrees(j2)
-    fold = np.interp(deg, J2_DEG, J3_MIN) + MARGIN
+    fold = np.interp(deg, J2_DEG, J3_MIN)
 
-    if fold > np.degrees(lo) + MARGIN:  # only when the table asks for more than the normal limit
-        lo = max(lo, np.radians(fold))
+    if fold > np.degrees(lo) + 0.01:  # only when the table asks for more than the normal limit (0.01: rounding)
+        lo = max(lo, np.radians(fold + MARGIN))
 
     if deg > J2_BACK:
         hi = min(hi, np.radians(J3_MAX_BACK))

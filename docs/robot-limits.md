@@ -33,6 +33,15 @@ At J2 above 30, J3 stops at 125.
 Keep the head center at least 160 mm above the bottom of the base. 4,000 random poses above that height had no collisions. Lower poses can hit the base or the table, so check those one by one. `safe_pose` in `robot/limits.py` stops the lamp before it goes lower, and before the head reaches past 27 cm.
 This checks poses, not the path between two poses.
 
+## Resting pose
+Turning off (`rest` in `robot/motion.py`) goes to C, then as far as the limits allow, then cuts the torque so the arms sink until they touch. Turning on (`wake`) goes to C.
+
+| | J1 | J2 | J3 | J4 | J5 | J6 |
+|---|---|---|---|---|---|---|
+| C, awake | 0 | -20 | 15 | 0 | 0 | 0 |
+| Torque cut here | 0 | 42 | -30 | 0 | -20 | 0 |
+| Resting, arms touching | 0 | 45.4 | -38.9 | 0 | -20 | 0 |
+
 ## Reach
 Head center, forward from the middle of the base, with about 82 g of parts in the head.
 
@@ -71,4 +80,5 @@ Head center, forward from the middle of the base, with about 82 g of parts in th
 ## Check on the real lamp
 - [ ] Weigh the finished head and base, then redo the reach and tipping numbers
 - [ ] Move each joint by hand to its limits with the torque off
+- [ ] Hold the head the first time `rest` cuts the torque. Check that the arms sink gently and S5 stays put
 - [ ] Check where the cables pull tight, mostly at J1, J4 and J6
