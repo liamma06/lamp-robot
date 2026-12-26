@@ -1,7 +1,7 @@
 import numpy as np
 
 # full poses, J1..J6
-POSTURE = np.radians([0, -20, 15, 0, 0, 0]).tolist()          # awake (option C in demos/poses/posture_options.png)
+POSTURE = np.radians([0, -20, 15, 0, 0, 0]).tolist()          # awake (option C in demos/posture/posture_options.png)
 RESTING = np.radians([0, 45.4, -38.9, 0, -20, 0]).tolist()    # torque off, arms touching. just past the joint limits
 
 # gestures: (degrees to add to the starting pose J1..J6, seconds to get there)

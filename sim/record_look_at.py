@@ -1,5 +1,5 @@
 """
-Renders look_at tests from the sim into demos/poses/look_at_tests_<posture>.mp4 (needs ffmpeg on PATH).
+Renders look_at tests from the sim into demos/posture/look_at_tests_<posture>.mp4 (needs ffmpeg on PATH).
 Red ball = target, green rod = where the head is looking (should pass through the ball).
 
 Run from the repo root:  sim/.venv/Scripts/python.exe sim/record_look_at.py [BC|C|Cup]   (default C)
@@ -26,13 +26,13 @@ from sim_robot import SimRobot  # noqa: E402
 FPS = 30
 W, H = 960, 540
 
-# arm postures to try (degrees J1..J6), see demos/poses/posture_options.png
+# arm postures to try (degrees J1..J6), see demos/posture/posture_options.png
 POSTURES = {
     "BC": [0, -10, 8, 0, 0, 0],
     "C":  [0, -20, 15, 0, 0, 0],
     "Cup": [0, -30, 60, 0, 0, 0],
 }
-OUT_DIR = ROOT / "demos" / "poses"
+OUT_DIR = ROOT / "demos" / "posture"
 
 # (label, target xyz in metres from the base)
 # glances work when looking clearly down (desk) or up (face); level targets make the body turn
