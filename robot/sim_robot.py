@@ -1,5 +1,5 @@
 from base import Robot
-from motion import RESTING
+from poses import RESTING
 import pybullet as p
 from pathlib import Path
 

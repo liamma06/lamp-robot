@@ -1,4 +1,4 @@
-"""Turning the lamp on and off, with a fake robot and a fake clock."""
+"""Turning the lamp on and off, and gestures, with a fake robot and a fake clock."""
 import unittest
 from unittest.mock import patch
 
@@ -7,7 +7,8 @@ import numpy as np
 from test_limits import LIMITS  # also puts robot/ on the path
 import base
 import motion
-from motion import POSTURE, RESTING, rest, wake
+from motion import gesture, rest, wake
+from poses import NOD, POSTURE, RESTING, SHAKE
 
 
 class FakeClock:
@@ -69,6 +70,17 @@ class TestRest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             rest(robot)
         self.assertTrue(robot.torque)
+
+    def test_gestures_move_one_joint_and_come_back(self):
+        for steps, joint in ((NOD, 4), (SHAKE, 0)):
+            robot = FakeRobot(POSTURE)
+            goals = []
+            robot._send = lambda q: (goals.append(q), setattr(robot, "goal", q))
+            gesture(robot, steps)
+            moved = np.degrees(np.ptp(goals, axis=0))
+            self.assertGreater(moved[joint], 20)
+            self.assertLess(np.delete(moved, joint).max(), 0.01)
+            np.testing.assert_allclose(goals[-1], POSTURE, atol=1e-6)
 
 
 if __name__ == "__main__":

@@ -1,9 +1,7 @@
 import time 
 import numpy as np
 from limits import MAX_SPEED
-
-POSTURE = np.radians([0, -20, 15, 0, 0, 0]).tolist()          # awake (option C in test_videos/posture_options.png)
-RESTING = np.radians([0, 45.4, -38.9, 0, -20, 0]).tolist()    # torque off, arms touching. just past the joint limits
+from poses import POSTURE, RESTING
 
 RATE = 50 #ticks / s
 
@@ -36,6 +34,13 @@ def move_to(robot, target: list[float], duration: float) -> None:
         if t >= 1.0:
             break
         time.sleep(1 / RATE)
+
+
+def gesture(robot, steps) -> None:
+    """play a gesture from poses.py (NOD, SHAKE), starting from wherever the lamp is"""
+    start = np.array(robot.read_joints())
+    for offset, seconds in steps:
+        move_to(robot, (start + np.radians(offset)).tolist(), seconds)
 
 
 def wait_until_still(robot) -> None:
