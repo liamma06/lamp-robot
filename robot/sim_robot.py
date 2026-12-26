@@ -35,7 +35,7 @@ class SimRobot(Robot):
 
     def set_torque(self, on: bool) -> None:
         if not on:
-            self._send(RESTING) #no physics here, so it stays at RESTING instead of sinking
+            self._send(RESTING) #no physics here, so just put it at RESTING
 
     def read_joints(self) -> list[float]:
         curr_rad = [] 

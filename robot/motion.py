@@ -1,6 +1,6 @@
 import time 
 import numpy as np
-from limits import MAX_SPEED
+from limits import MAX_SPEED, MIN_HEIGHT, REST_HEIGHT
 from poses import POSTURE, RESTING
 
 RATE = 50 #ticks / s
@@ -9,7 +9,7 @@ def smoothstep(t: float) -> float:
     return (3 * t ** 2) - (2 * t ** 3)
 
 
-def move_to(robot, target: list[float], duration: float) -> None:
+def move_to(robot, target: list[float], duration: float, min_height: float = MIN_HEIGHT) -> None:
     """Glides from the current pose to target (radians) over duration seconds."""
     start = robot.read_joints()
 
@@ -19,7 +19,7 @@ def move_to(robot, target: list[float], duration: float) -> None:
     duration = max(duration, min_duration)
 
     if duration == 0:   
-        robot.write_joints(target)
+        robot.write_joints(target, min_height)
         return
 
     t0 = time.monotonic()
@@ -29,7 +29,7 @@ def move_to(robot, target: list[float], duration: float) -> None:
         s = smoothstep(t)                                   # eased: slow, fast, slow
 
         pose = [a + (b - a) * s for a, b in zip(start, target)]
-        robot.write_joints(pose)
+        robot.write_joints(pose, min_height)
 
         if t >= 1.0:
             break
@@ -62,9 +62,9 @@ def wake(robot) -> None:
 
 
 def rest(robot) -> None:
-    """turn off: glide to RESTING, then torque off. the arms sink a little until something touches"""
+    """turn off: glide to RESTING, then torque off"""
     move_to(robot, POSTURE, 1.0)  # the way down from here is clear
-    move_to(robot, RESTING, 2.0)
+    move_to(robot, RESTING, 2.0, REST_HEIGHT)  # the only move allowed below MIN_HEIGHT
     wait_until_still(robot)
 
     if not np.allclose(robot.read_joints(), robot.clamp(RESTING), atol=0.1):

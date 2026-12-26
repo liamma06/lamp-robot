@@ -4,6 +4,7 @@ from kinematics import fk
 MAX_SPEED = 1.5    # rad/s
 MAX_DT = 0.1       # s, longest gap between two writes that counts as one motion
 MIN_HEIGHT = 0.16  # m, head above the bottom of the base
+REST_HEIGHT = 0.14 # m, only for the last move of rest()
 MAX_REACH = 0.27   # m, head from the middle of the base (keeps J2 under its 1.47 N*m brief-hold limit)
 
 # smallest J3 (deg) that doesn't hit anything for each J2 (deg), from the CAD.
@@ -52,7 +53,8 @@ def head_position(q: list[float]) -> tuple[float, float]:
     return z, np.hypot(x, y)
 
 
-def safe_pose(q: list[float], last_q: list[float], dt: float, joint_limits: list[tuple[float, float]]) -> list[float]:
+def safe_pose(q: list[float], last_q: list[float], dt: float, joint_limits: list[tuple[float, float]],
+              min_height: float = MIN_HEIGHT) -> list[float]:
     """
         the pose that is safe to send, dt seconds after last_q.
         stays at last_q if the head would get too low or too far out.
@@ -68,7 +70,7 @@ def safe_pose(q: list[float], last_q: list[float], dt: float, joint_limits: list
     # outside the safe area, only moves that head back in are allowed
     height, reach = head_position(q)
     last_height, last_reach = head_position(last)
-    too_low = height < MIN_HEIGHT and height < last_height
+    too_low = height < min_height and height < last_height
     too_far = reach > MAX_REACH and reach > last_reach
     if too_low or too_far:
         return last.tolist()

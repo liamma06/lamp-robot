@@ -1,6 +1,6 @@
 import time
 from abc import ABC, abstractmethod
-from limits import MAX_DT, clamp, safe_pose
+from limits import MAX_DT, MIN_HEIGHT, clamp, safe_pose
 
 class Robot(ABC):
     def __init__(self, limits: list[tuple[float,float]]):
@@ -38,7 +38,7 @@ class Robot(ABC):
         """
         return clamp(q, self.limits)
 
-    def write_joints(self, q: list[float]) -> None:
+    def write_joints(self, q: list[float], min_height: float = MIN_HEIGHT) -> None:
         """
             every move goes through here, so every move is checked by safe_pose.
             one call only moves a small step: use move_to to go to a pose
@@ -50,6 +50,6 @@ class Robot(ABC):
             self.last_q = self.read_joints()
             dt = min(dt, MAX_DT)
 
-        self.last_q = safe_pose(q, self.last_q, dt, self.limits)
+        self.last_q = safe_pose(q, self.last_q, dt, self.limits, min_height)
         self.last_time = now
         self._send(self.last_q)

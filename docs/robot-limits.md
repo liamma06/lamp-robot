@@ -30,20 +30,19 @@ Smallest J3 that doesn't hit anything, with J4, J5 and J6 at 0. `robot/limits.py
 At J2 above 30, J3 stops at 125.
 
 ## Keep-out rule
-Keep the head center at least 160 mm above the bottom of the base. 4,000 random poses above that height had no collisions. Lower poses can hit the base or the table, so check those one by one. `safe_pose` in `robot/limits.py` stops the lamp before it goes lower, and before the head reaches past 27 cm.
+Keep the head center at least 160 mm above the bottom of the base. 4,000 random poses above that height had no collisions. Lower poses can hit the base or the table, so check those one by one. `safe_pose` in `robot/limits.py` stops the lamp before it goes lower, and before the head reaches past 27 cm. The one exception is the last move of `rest`, which may go down to 140 mm (`REST_HEIGHT`).
 This checks poses, not the path between two poses.
 
 ## Resting pose
-The lamp looks asleep: the head points about 12 degrees down. Turning off (`rest` in `robot/motion.py`) goes to C, then to the resting pose, then cuts the torque. Turning on (`wake`) goes to C.
+The lamp looks asleep, folded like the 3D build: the head is 145 mm up and points 14 degrees down. Turning off (`rest` in `robot/motion.py`) goes to C, then to the resting pose, then cuts the torque. Turning on (`wake`) goes to C.
 
 | | J1 | J2 | J3 | J4 | J5 | J6 |
 |---|---|---|---|---|---|---|
 | C, awake | 0 | -20 | 15 | 0 | 0 | 0 |
-| Resting, torque cut here | 0 | 42 | -20 | 0 | 34 | 0 |
+| Resting, torque cut here | 0 | 42 | -30 | 0 | 26 | 0 |
 
-- The resting pose is inside the joint limits, with the head 168 mm up (the rule is 160)
-- The arms are a bit open on purpose, or the wrist hits the turntable
-- With the torque off, J3 should sink about 9 degrees, to around -29, until the wrist touches the turntable. J2 can sink about 4 degrees, until the lower arm touches the base
+- The head is below the normal 160 mm rule, so only `rest` can go there
+- Nothing touches in the CAD. The tightest gap is 2 mm, between the wrist and the turntable
 
 ## Reach
 Head center, forward from the middle of the base, with about 82 g of parts in the head.
@@ -83,5 +82,5 @@ Head center, forward from the middle of the base, with about 82 g of parts in th
 ## Check on the real lamp
 - [ ] Weigh the finished head and base, then redo the reach and tipping numbers
 - [ ] Move each joint by hand to its limits with the torque off
-- [ ] Hold the head the first time `rest` cuts the torque. Check that the arms sink gently and S5 stays put
+- [ ] Hold the head the first time `rest` cuts the torque. Check that the arms and S5 stay put
 - [ ] Check where the cables pull tight, mostly at J1, J4 and J6

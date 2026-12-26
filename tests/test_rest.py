@@ -7,7 +7,8 @@ import numpy as np
 from test_limits import LIMITS  # also puts robot/ on the path
 import base
 import motion
-from motion import gesture, rest, wake
+from limits import MIN_HEIGHT, head_position
+from motion import gesture, move_to, rest, wake
 from poses import NOD, POSTURE, RESTING, SHAKE
 
 
@@ -62,7 +63,15 @@ class TestRest(unittest.TestCase):
         robot = FakeRobot(POSTURE)
         rest(robot)
         self.assertFalse(robot.torque)
-        np.testing.assert_allclose(np.degrees(robot.q_at_switch), [0, 42, -20, 0, 34, 0], atol=0.5)  # had stopped
+        np.testing.assert_allclose(np.degrees(robot.q_at_switch), [0, 42, -30, 0, 26, 0], atol=0.5)  # had stopped
+
+    def test_normal_move_stays_above_min_height(self):
+        robot = FakeRobot(POSTURE)
+        heights = []
+        robot._send = lambda q: (heights.append(head_position(q)[0]), setattr(robot, "goal", q))
+        move_to(robot, RESTING, 2.0)
+        self.assertGreaterEqual(min(heights), MIN_HEIGHT)
+        self.assertLess(min(heights), MIN_HEIGHT + 0.01)  # it did go down, then got stopped
 
     def test_torque_stays_on_if_the_lamp_is_stuck(self):
         robot = FakeRobot(POSTURE)
