@@ -1,0 +1,75 @@
+"""Turning the lamp on and off, with a fake robot and a fake clock."""
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+from test_limits import LIMITS  # also puts robot/ on the path
+import base
+import motion
+from motion import POSTURE, RESTING, rest, wake
+
+
+class FakeClock:
+    now = 0.0
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, dt):
+        self.now += dt
+
+
+class FakeRobot(base.Robot):
+    def __init__(self, q):
+        super().__init__(LIMITS)
+        self.q, self.goal = list(q), list(q)
+        self.torque, self.stuck = True, False
+
+    def _send(self, q):
+        self.goal = list(q)
+
+    def read_joints(self):
+        """lags like a real servo: each read is halfway closer to the goal"""
+        if self.torque and not self.stuck:
+            self.q = [(a + b) / 2 for a, b in zip(self.q, self.goal)]
+        return list(self.q)
+
+    def set_torque(self, on):
+        self.torque = on
+        self.goal_at_switch, self.q_at_switch = self.goal, self.q
+
+
+class TestRest(unittest.TestCase):
+    def setUp(self):
+        clock = FakeClock()
+        for module in (base, motion):
+            p = patch.object(module, "time", clock)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_wake_goes_to_posture(self):
+        robot = FakeRobot(RESTING)
+        robot.torque = False
+        robot.goal = [0.0] * 6  # old goal, would make the lamp jump
+        wake(robot)
+        self.assertTrue(robot.torque)
+        np.testing.assert_allclose(robot.goal_at_switch, RESTING)
+        np.testing.assert_allclose(robot.goal, POSTURE)
+
+    def test_rest_stops_at_the_limits_then_cuts_torque(self):
+        robot = FakeRobot(POSTURE)
+        rest(robot)
+        self.assertFalse(robot.torque)
+        np.testing.assert_allclose(np.degrees(robot.q_at_switch), [0, 42, -30, 0, -20, 0], atol=0.5)  # had stopped
+
+    def test_torque_stays_on_if_the_lamp_is_stuck(self):
+        robot = FakeRobot(POSTURE)
+        robot.stuck = True
+        with self.assertRaises(RuntimeError):
+            rest(robot)
+        self.assertTrue(robot.torque)
+
+
+if __name__ == "__main__":
+    unittest.main()

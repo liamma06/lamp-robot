@@ -1,4 +1,5 @@
 from base import Robot
+from motion import RESTING
 import pybullet as p
 from pathlib import Path
 
@@ -26,10 +27,15 @@ class SimRobot(Robot):
                 limits.append((info[8],info[9]))
 
         super().__init__(limits) #setup robot too. 
+        self.set_torque(False) #starts asleep
 
     def _send(self,q: list[float]) -> None:
         for joint_idx, angle in zip(self.joints, q):
             p.resetJointState(self.lamp_id, joint_idx, angle)
+
+    def set_torque(self, on: bool) -> None:
+        if not on:
+            self._send(RESTING) #no physics here, so jump to where the arms sink to
 
     def read_joints(self) -> list[float]:
         curr_rad = [] 
