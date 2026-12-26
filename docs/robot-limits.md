@@ -34,13 +34,16 @@ Keep the head center at least 160 mm above the bottom of the base. 4,000 random 
 This checks poses, not the path between two poses.
 
 ## Resting pose
-Turning off (`rest` in `robot/motion.py`) goes to C, then as far as the limits allow, then cuts the torque so the arms sink until they touch. Turning on (`wake`) goes to C.
+The lamp looks asleep: the head points about 12 degrees down. Turning off (`rest` in `robot/motion.py`) goes to C, then to the resting pose, then cuts the torque. Turning on (`wake`) goes to C.
 
 | | J1 | J2 | J3 | J4 | J5 | J6 |
 |---|---|---|---|---|---|---|
 | C, awake | 0 | -20 | 15 | 0 | 0 | 0 |
-| Torque cut here | 0 | 42 | -30 | 0 | -20 | 0 |
-| Resting, arms touching | 0 | 45.4 | -38.9 | 0 | -20 | 0 |
+| Resting, torque cut here | 0 | 42 | -20 | 0 | 34 | 0 |
+
+- The resting pose is inside the joint limits, with the head 168 mm up (the rule is 160)
+- The arms are a bit open on purpose, or the wrist hits the turntable
+- With the torque off, J3 should sink about 9 degrees, to around -29, until the wrist touches the turntable. J2 can sink about 4 degrees, until the lower arm touches the base
 
 ## Reach
 Head center, forward from the middle of the base, with about 82 g of parts in the head.

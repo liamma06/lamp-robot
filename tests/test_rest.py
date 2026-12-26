@@ -58,11 +58,11 @@ class TestRest(unittest.TestCase):
         np.testing.assert_allclose(robot.goal_at_switch, RESTING)
         np.testing.assert_allclose(robot.goal, POSTURE)
 
-    def test_rest_stops_at_the_limits_then_cuts_torque(self):
+    def test_rest_reaches_resting_then_cuts_torque(self):
         robot = FakeRobot(POSTURE)
         rest(robot)
         self.assertFalse(robot.torque)
-        np.testing.assert_allclose(np.degrees(robot.q_at_switch), [0, 42, -30, 0, -20, 0], atol=0.5)  # had stopped
+        np.testing.assert_allclose(np.degrees(robot.q_at_switch), [0, 42, -20, 0, 34, 0], atol=0.5)  # had stopped
 
     def test_torque_stays_on_if_the_lamp_is_stuck(self):
         robot = FakeRobot(POSTURE)

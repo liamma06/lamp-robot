@@ -62,7 +62,7 @@ def wake(robot) -> None:
 
 
 def rest(robot) -> None:
-    """turn off: glide as close to RESTING as the limits allow, then torque off so the arms sink the rest"""
+    """turn off: glide to RESTING, then torque off. the arms sink a little until something touches"""
     move_to(robot, POSTURE, 1.0)  # the way down from here is clear
     move_to(robot, RESTING, 2.0)
     wait_until_still(robot)
