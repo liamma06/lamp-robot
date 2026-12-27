@@ -18,6 +18,7 @@ from light import Light
 from motion import gesture, move_to, rest, wake
 from poses import GESTURES, NOD, POSTURE, SHAKE
 from pretend_ai import REPLIES, answer
+from pretend_room import pretend_room
 from track import Tracker
 
 DESK = np.radians([0, -20, 15, 0, 24, 0]).tolist()
@@ -155,7 +156,7 @@ def talk(path, sentences, understand):
     """say each sentence, show the commands it turns into, and do them"""
     rec = Recorder(path, camera=FRONT)
     motion = MotionController(rec.robot)
-    actions = Actions(motion, lambda: (0.55, 0.05 * np.sin(rec.now), 0.42))
+    actions = Actions(motion, pretend_room(lambda: rec.now))
 
     def tick():
         motion.tick()

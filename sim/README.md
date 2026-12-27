@@ -12,7 +12,7 @@ Run everything from this `sim/` folder.
 - `python view_sim.py`: interactive 3D window with a slider per joint, live torque and collision warnings
 - `python run_sim.py`: sweeps each joint through its limits, reports self-collisions
 - `python torque_check.py`: worst-case holding torque per joint vs the STS3215 (12 V) limits
-- `python talk.py`: type to the lamp and watch it live. `help` shows what it understands
+- `python talk.py`: type to the lamp and watch it live. `help` shows what it understands. The things it can look at come from `pretend_room.py`
 - `python make_demos.py`: remakes the videos in `demos/poses/` and `demos/talk/`. Add names to remake only those, like `python make_demos.py nod track`
 - `python record_look_at.py C`: remakes the look-at video and table for a posture (BC, C or Cup)
 

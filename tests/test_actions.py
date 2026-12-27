@@ -14,13 +14,12 @@ from actions import Actions
 from controller import MotionController
 from kinematics import fk
 from look_at import aim_error
-from poses import RESTING
+from poses import GESTURES, NOD, RESTING
 from words import PHRASES, understand
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "sim"))
 from pretend_ai import REPLIES, answer  # noqa: E402
-
-ME = (0.55, 0.1, 0.42)
+from pretend_room import pretend_room  # noqa: E402
 
 
 class TestActions(unittest.TestCase):
@@ -33,7 +32,7 @@ class TestActions(unittest.TestCase):
         self.robot = FakeRobot(RESTING)
         self.robot.torque = False
         self.motion = MotionController(self.robot)
-        self.actions = Actions(self.motion, lambda: ME)
+        self.actions = Actions(self.motion, pretend_room(lambda: 1))
         self.did = []  # (what it was doing, where it was) each time that changed
 
     def tick(self):
@@ -73,11 +72,37 @@ class TestActions(unittest.TestCase):
             self.type(text)
             np.testing.assert_allclose(self.looks(), (left, up), atol=7, err_msg=text)
 
-    def test_the_desk_is_always_the_same_pose(self):
-        self.type("look at the desk")
-        first = self.robot.goal
-        self.type("look at the window then look at me, look at the desk")
-        np.testing.assert_allclose(self.robot.goal, first, atol=1e-6)
+    def off_by(self, point):
+        return np.degrees(aim_error(self.robot.goal, point))
+
+    def test_looks_at_every_target(self):
+        for text, name in (("look at the window", "window"), ("look at me", "me"), ("light my desk", "desk")):
+            self.type(text)
+            self.assertLess(self.off_by(self.actions.targets[name]()), 4, name)
+
+    def test_targets_can_change_while_running(self):
+        """like the camera would: find something new, see it move, lose it"""
+        self.assertIsNone(understand("look at my book", self.actions.state()))
+        book = {"at": (0.4, 0.2, 0.1)}
+        self.actions.targets["book"] = lambda: book["at"]
+        self.type("look at my book")
+        self.assertLess(self.off_by(book["at"]), 4)
+
+        book["at"] = (0.4, -0.2, 0.2)
+        for _ in range(150):
+            self.tick()
+        self.assertLess(self.off_by(book["at"]), 4)  # followed it, without a new command
+
+        book["at"] = None
+        before = self.robot.goal
+        for _ in range(50):
+            self.tick()
+        self.assertEqual(self.robot.goal, before)  # out of sight: stay still
+
+    def test_new_gestures_work_by_name(self):
+        with patch.dict(GESTURES, {"wiggle": NOD}):
+            self.type("wake up and wiggle")
+        self.assertIn("wiggle", [d for d, _ in self.did])
 
     def test_unknown_words(self):
         for text in ("make me a sandwich", "nod and make me a sandwich", "", "!"):
@@ -90,7 +115,7 @@ class TestActions(unittest.TestCase):
         doing = [d for d, _ in self.did]
         self.assertEqual(doing, ["waking", "follow", "nod", "follow", "hold", "going to sleep", "asleep"])
         nodding_at = self.did[2][1]
-        self.assertLess(np.degrees(aim_error(nodding_at, ME)), 5)  # it looked first, then nodded
+        self.assertLess(np.degrees(aim_error(nodding_at, self.actions.targets["me"]())), 5)  # it looked first, then nodded
 
     def test_one_bad_command_stops_all_of_them(self):
         for bad in (["fly", {}], ["look", {"at": "mars"}], ["look", {}], ["look", {"at": "me", "left": 10}],

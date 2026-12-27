@@ -5,6 +5,7 @@ Type to the lamp and watch it in the sim window. Run from the repo root:
 
 Type "help" for the words it knows, "quit" to stop.
 """
+import os
 import queue
 import sys
 import threading
@@ -21,13 +22,10 @@ from controller import MotionController  # noqa: E402
 from kinematics import fk  # noqa: E402
 from motion import RATE  # noqa: E402
 from pretend_ai import REPLIES, answer  # noqa: E402
+from pretend_room import pretend_room  # noqa: E402
 from sim_robot import SimRobot  # noqa: E402
+from poses import GESTURES  # noqa: E402
 from words import PHRASES, understand  # noqa: E402
-
-
-def pretend_face():
-    """you, sitting in front of the lamp and swaying a bit. the camera replaces this later"""
-    return 0.55, 0.08 * np.sin(time.monotonic()), 0.42
 
 
 class Glow:
@@ -69,7 +67,7 @@ def main():
     p.configureDebugVisualizer(p.COV_ENABLE_GUI, 0)
     p.resetDebugVisualizerCamera(0.9, 65, -20, [0.15, 0, 0.12])
     motion = MotionController(robot)
-    actions = Actions(motion, pretend_face)
+    actions = Actions(motion, pretend_room())
     glow = Glow()
 
     typed = queue.Queue()  # input() waits, so it gets its own thread
@@ -87,7 +85,7 @@ def main():
         if text == "quit":
             break
         if text == "help":
-            print("words:", ", ".join(PHRASES), "\npretend AI:", " | ".join(REPLIES), flush=True)
+            print("words:", ", ".join([*PHRASES, *GESTURES, *(f"look at {t}" for t in actions.targets)]), "\npretend AI:", " | ".join(REPLIES), flush=True)
         elif text:
             commands = understand(text, actions.state()) or answer(text)
             if commands is None:
@@ -110,4 +108,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except p.error as e:  # what closing the window looks like from here
+        print(f"the sim window closed ({e})", flush=True)
+    os._exit(0)  # a normal exit can hang on the closed window or on the thread that waits for typing

@@ -8,17 +8,12 @@ import inspect
 
 import numpy as np
 
+from kinematics import fk
 from look_at import turn
 from motion import RATE
 from poses import GESTURES, POSTURE
 
-# directions in degrees, seen by someone sitting in front of the lamp. 0, 0 = straight at them
-PLACES = {
-    "desk": {"left": 0, "up": -30},
-    "window": {"left": 70, "up": 10},
-}
-EYE_HEIGHT = 0.26  # m, the head in POSTURE
-MAX_WAIT = 3       # s, for the head to get there before the next command. a moving face never quite stops
+MAX_WAIT = 3  # s, for the head to get there before the next command. a moving face never quite stops
 
 
 def between(name, value, low, high):
@@ -34,12 +29,14 @@ def one_of(name, value, options):
 class Actions:
     """each command checks its settings and returns the function that does it, so nothing moves if one is wrong"""
 
-    def __init__(self, motion, find_me):
+    def __init__(self, motion, targets):
+        """targets: what it can look at, name -> function that returns where it is now (x, y, z), or None if it's
+        out of sight. add or remove some at any time, like when the camera finds a book"""
         self.motion = motion
-        self.find_me = find_me  # returns where you are (x, y, z), or None
-        self.looking = None     # the last look command
+        self.targets = targets
+        self.looking = None  # the last look command
         self.commands = {"light": self.light, "look": self.look, "gesture": self.gesture,
-                         "sleep": self.sleep, "do_nothing": self.do_nothing}
+                         "wake": self.wake, "sleep": self.sleep, "do_nothing": self.do_nothing}
 
     def light(self, brightness=None, warmth=None):
         """both 0 to 1. leave one out to keep it"""
@@ -49,33 +46,37 @@ class Actions:
         return lambda: self.motion.light.set(brightness, warmth)
 
     def look(self, at=None, left=None, up=None):
-        """at "me", at a place, or in a direction (degrees, minus = right or down)"""
+        """at one of the targets, and keep following it. or in a direction, in degrees seen by someone in front
+        of the lamp: 0, 0 = straight at them, minus = right or down"""
         if at is not None:
-            one_of("place", at, ["me", *PLACES])
+            one_of("target", at, self.targets)
             if left is not None or up is not None:
-                raise ValueError("use a place or a direction, not both")
-            looking = {"at": at}
+                raise ValueError("use a target or a direction, not both")
+            looking, find = {"at": at}, self.targets[at]
+            move = lambda: self.motion.follow(find)
         elif left is None and up is None:
             raise ValueError("look where?")
         else:
             looking = {"left": left or 0, "up": up or 0}
-
-        if at != "me":
-            direction = PLACES.get(at, looking)
-            between("left", direction["left"], -140, 140)
-            between("up", direction["up"], -60, 60)
+            between("left", looking["left"], -140, 140)
+            between("up", looking["up"], -60, 60)
+            move = lambda: self.motion.hold(self._pose(**looking))
 
         def act():
             self.looking = looking
-            if at == "me":
-                self.motion.follow(self.find_me)
-            else:
-                self.motion.hold(self._pose(**direction))
+            move()
         return act
 
     def gesture(self, name):
         one_of("gesture", name, GESTURES)
         return lambda: self.motion.play(name)
+
+    def wake(self):
+        """also: stop looking at things and just be a lamp"""
+        def act():
+            self.looking = None
+            self.motion.hold()
+        return act
 
     def sleep(self):
         return self.motion.sleep
@@ -85,9 +86,9 @@ class Actions:
         return lambda: None
 
     def state(self) -> dict:
-        """what the lamp is doing now, so "a bit less" makes sense"""
+        """what the lamp is doing now and what it knows, so "a bit less" makes sense"""
         light = self.motion.light
-        return {"doing": self.motion.doing, "looking": self.looking,
+        return {"doing": self.motion.doing, "looking": self.looking, "targets": list(self.targets),
                 "brightness": round(light.brightness, 2), "warmth": round(light.warmth, 2)}
 
     def start(self, commands):
@@ -113,5 +114,5 @@ class Actions:
     def _pose(self, left, up):
         """the pose that looks in a direction, always the same one for the same direction"""
         a, b = np.radians([-left, up])  # their left is the lamp's right
-        point = [np.cos(b) * np.cos(a), np.cos(b) * np.sin(a), EYE_HEIGHT + np.sin(b)]  # 1 m away
+        point = [np.cos(b) * np.cos(a), np.cos(b) * np.sin(a), np.sin(b)] + fk(POSTURE)[5][0] * [0, 0, 1]  # 1 m away
         return turn(POSTURE, point, self.motion.robot.limits)
