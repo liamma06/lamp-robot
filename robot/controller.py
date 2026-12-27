@@ -23,20 +23,18 @@ from track import Tracker
 
 
 def hold_steps(robot, pose):
-    """glide to pose and stay there"""
+    """glide to pose and stay there. yields True once it's there"""
     yield from move_steps(robot, pose, 1.0)
     while True:
-        yield
+        yield True
 
 
 def follow_steps(robot, find):
-    """keep looking at the point find() returns, stay still while it returns None"""
+    """keep looking at the point find() returns, stay still while it returns None. yields True when it's there"""
     tracker = Tracker(robot)
     while True:
         target = find()
-        if target is not None:
-            tracker.update(target)
-        yield
+        yield target is None or tracker.update(target) == "hold"
 
 
 class MotionController:
@@ -51,6 +49,7 @@ class MotionController:
         self.background = None  # task that never finishes, runs when todo is empty. None = off
         self.job = None         # steps of the running task
         self.in_background = True
+        self.arrived = True     # False while hold or follow is still on its way
         self.lock = threading.RLock()  # commands come from other threads than the loop
         self.running = False
 
@@ -116,18 +115,19 @@ class MotionController:
                 return
             self.doing, steps = task
             self.job = steps()
+            self.arrived = False
 
         try:
-            next(self.job)
+            self.arrived = next(self.job) is True
         except StopIteration:
             self.job = None
             if self.background is None and not self.todo:
-                self.doing = "asleep"
+                self.doing, self.arrived = "asleep", True
         except Exception as e:  # don't let one bad task kill the loop. the torque stays on, so the lamp holds still
             logging.exception("stopped during %s", self.doing)
             self.todo.clear()
             self.job = self.background = None
-            self.doing, self.error = "stopped", e
+            self.doing, self.error, self.arrived = "stopped", e, True
 
     def start(self) -> None:
         """run the loop in the background"""
@@ -153,6 +153,7 @@ class MotionController:
             elif self.in_background:
                 self.job = None
             self.background = (name, steps)
+            self.arrived = False
             self.error = None
 
     def _start_now(self, name, steps) -> None:
