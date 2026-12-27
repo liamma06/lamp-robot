@@ -1,5 +1,6 @@
 import numpy as np
 from kinematics import JOINTS, fk, rot
+from limits import clamp
 from motion import move_to
 
 FOV_HALF = np.radians(30)  # camera half field of view: a target inside is already "seen"
@@ -113,29 +114,47 @@ def aim_error(q: list[float], target) -> float:
     return error
 
 
-def look_at(robot, target, duration: float = 0.5) -> str:
-    """
-        point the head at target (x, y, z metres from the base).
-        target already in view and the wrist can reach it with a small roll: head-only glance.
-        otherwise: the body (J1) turns to face it and the wrist just tilts.
-        returns "glance" or "turn" (handy for debugging).
-    """
-    q = robot.read_joints()
+def glance(q: list[float], target, limits: list[tuple[float, float]]) -> list[float] | None:
+    """the pose that looks at target by moving only the head. None if that can't work"""
+    if aim_error(q, target) > FOV_HALF:
+        return None
 
-    # 1) in view? try moving only the head
-    if aim_error(q, target) <= FOV_HALF:
-        glance = wrist_solve(q, target, robot.limits)
-        small_roll = abs(glance[3]) <= MAX_ROLL and abs(glance[5]) <= MAX_ROLL
-        on_target = aim_error(glance, target) < np.radians(2)  # J5 limit can make it miss
-        if small_roll and on_target:
-            move_to(robot, glance, duration)
-            return "glance"
+    pose = wrist_solve(q, target, limits)
+    small_roll = abs(pose[3]) <= MAX_ROLL and abs(pose[5]) <= MAX_ROLL
+    on_target = aim_error(pose, target) < np.radians(2)  # J5 limit can make it miss
+    return pose if small_roll and on_target else None
 
-    # 2) out of view (or the head would twist): body faces the target, wrist back to no roll
+
+def turn(q: list[float], target, limits: list[tuple[float, float]]) -> list[float]:
+    """the pose where the body (J1) faces target and the wrist just tilts (J5), no roll"""
+    q = list(q)
     q[0] = -np.arctan2(target[1], target[0])  # minus: J1's axis points down
     q[3] = 0.0
     q[5] = 0.0
-    q = robot.clamp(q)                   # J1 limits before solving the wrist
-    q = wrist_solve(q, target, robot.limits)
-    move_to(robot, q, duration)
-    return "turn"
+    body = clamp(q, limits)
+
+    for _ in range(3):  # repeat: the head shifts a bit when it turns, so re-aim
+        pos, R = fk(q)[5]
+        look, d = R @ FORWARD, unit(np.array(target) - pos)
+        q[0] -= wrap(np.arctan2(d[1], d[0]) - np.arctan2(look[1], look[0]))
+        q[4] -= np.arcsin(d[2]) - np.arcsin(look[2])  # minus: J5 positive = head down
+
+    q[0] = wrap(q[0])
+    q[4] = wrap(q[4])
+    q = clamp(q, limits)
+    if aim_error(q, target) < np.radians(2):
+        return q
+    return wrist_solve(body, target, limits)  # that can't reach it (behind, very close), so use the whole wrist
+
+
+def look_at(robot, target, duration: float = 0.5) -> str:
+    """
+        point the head at target (x, y, z metres from the base) and wait until it's there.
+        a head-only glance if that works, otherwise the body turns.
+        returns "glance" or "turn" (handy for debugging).
+    """
+    q = robot.read_joints()
+    pose = glance(q, target, robot.limits)
+    how = "glance" if pose else "turn"
+    move_to(robot, pose or turn(q, target, robot.limits), duration)
+    return how
