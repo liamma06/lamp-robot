@@ -37,6 +37,9 @@ class FakeRobot(base.Robot):
             self.q = [(a + b) / 2 for a, b in zip(self.q, self.goal)]
         return list(self.q)
 
+    def _send_light(self, colors):
+        self.light = colors
+
     def set_torque(self, on):
         self.torque = on
         self.goal_at_switch, self.q_at_switch = self.goal, self.q

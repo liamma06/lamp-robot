@@ -31,6 +31,8 @@ from sim_robot import SimRobot  # noqa: E402
 FPS = 25
 W, H = 960, 540
 ROD = 0.6     # m, length of the green rod
+RING_X, RING_RADIUS = 0.036, 0.0315  # m, the LEDs on the front of the head: middle of a 72 mm ring with a 54 mm hole
+ROOM = 0.45   # how bright the room is without the lamp
 WORKERS = 6   # frames drawn at the same time
 
 CLOSE = dict(target=(0.02, 0, 0.17), distance=0.75, yaw=35, pitch=-15)  # the lamp alone
@@ -44,7 +46,7 @@ class Recorder:
         self.robot = SimRobot()  # starts asleep
         self.ball = None         # (x, y, z): draws a red ball, and a green rod where the head looks
         self.now = 0.0
-        self.frames = []         # (joint angles, ball) of every frame
+        self.frames = []         # (joint angles, ball, light) of every frame
         self.labels = []         # (first frame, text)
         motion.time = base.time = self  # stands in for the time module
 
@@ -55,7 +57,9 @@ class Recorder:
         self.now += seconds
         while len(self.frames) < round(self.now * FPS, 6):
             ball = None if self.ball is None else tuple(self.ball)
-            self.frames.append((tuple(self.robot.read_joints()), ball))
+            light = self.robot.light
+            light = None if light is None else tuple(map(tuple, np.round(light, 2)))
+            self.frames.append((tuple(self.robot.read_joints()), ball, light))
 
     def label(self, text: str) -> None:
         """text in the corner from here on"""
@@ -70,7 +74,7 @@ class Recorder:
 
         shots = [(frame, len(list(same))) for frame, same in groupby(self.frames)]  # draw a still lamp only once
         with ProcessPoolExecutor(WORKERS) as pool:
-            images = pool.map(draw, [(q, ball, self.camera) for (q, ball), _ in shots])
+            images = pool.map(draw, [(*frame, self.camera) for frame, _ in shots])
             for image, (_, count) in zip(images, shots):
                 ffmpeg.stdin.write(image * count)
 
@@ -95,7 +99,7 @@ scene = {}  # each drawing process loads the lamp once and keeps it here
 
 def draw(job) -> bytes:
     """one frame as raw rgb"""
-    q, ball, camera = job
+    q, ball, light, camera = job
     if not scene:
         scene["robot"] = SimRobot()
         p.setAdditionalSearchPath(pybullet_data.getDataPath())
@@ -120,5 +124,39 @@ def draw(job) -> bytes:
     view = p.computeViewMatrixFromYawPitchRoll(
         camera["target"], camera["distance"], camera["yaw"], camera["pitch"], roll=0, upAxisIndex=2)
     proj = p.computeProjectionMatrixFOV(fov=45, aspect=W / H, nearVal=0.05, farVal=10)
-    image = p.getCameraImage(W, H, view, proj, renderer=p.ER_TINY_RENDERER)[2]
-    return np.reshape(np.array(image, dtype=np.uint8), (H, W, 4))[:, :, :3].tobytes()
+    _, _, image, depth, _ = p.getCameraImage(W, H, view, proj, renderer=p.ER_TINY_RENDERER)
+    image = np.reshape(np.array(image, dtype=np.uint8), (H, W, 4))[:, :, :3]
+    if light is not None:
+        image = shine(image, np.reshape(depth, (H, W)), view, proj, q, np.array(light))
+    return image.tobytes()
+
+
+def shine(image, depth, view, proj, q, light):
+    """darken the room, then add the light of the LED ring. shows where it points, not how bright it really is"""
+    view, proj = (np.reshape(m, (4, 4), order="F") for m in (view, proj))
+    pos, R = fk(q)[5]
+    ring = pos + R @ [RING_X, 0, 0]
+
+    # where every pixel is in the world
+    x, y = np.meshgrid((np.arange(W) + 0.5) / W * 2 - 1, 1 - (np.arange(H) + 0.5) / H * 2)
+    points = np.stack([x, y, 2 * depth - 1, np.ones_like(x)], axis=-1) @ np.linalg.inv(proj @ view).T
+    away = points[..., :3] / points[..., 3:] - ring
+
+    # a soft cone in front of the head, weaker further away
+    distance = np.linalg.norm(away, axis=-1)
+    cone = np.clip((away @ R[:, 0] / distance - 0.5) / 0.4, 0, 1)
+    glow = cone * np.minimum(1, (0.3 / distance) ** 2)
+    image = image * (ROOM + 1.1 * glow[..., None] * light.mean(axis=0))
+
+    eye = np.linalg.inv(view)[:3, 3]
+    if (eye - ring) @ R[:, 0] > 0:  # the camera sees the front of the ring
+        for i, color in enumerate(light):
+            a = 2 * np.pi * i / len(light)
+            led = pos + R @ [RING_X, RING_RADIUS * np.sin(a), RING_RADIUS * np.cos(a)]
+            cx, cy, cz, cw = proj @ view @ [*led, 1]
+            px, py = (cx / cw + 1) / 2 * W, (1 - cy / cw) / 2 * H
+            size = 0.0035 / cw * proj[1, 1] * H / 2
+            seen = (cz / cw + 1) / 2 < depth + 0.0005  # not behind something
+            dot = ((x + 1) / 2 * W - px) ** 2 + ((1 - y) / 2 * H - py) ** 2 < size ** 2
+            image[dot & seen] = 40 + 215 * np.sqrt(color)
+    return np.clip(image, 0, 255).astype(np.uint8)
