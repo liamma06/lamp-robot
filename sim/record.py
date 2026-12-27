@@ -8,8 +8,10 @@ Records the sim lamp to an mp4 (needs ffmpeg on PATH). Run normal robot code, th
 
 Time is fake: every sleep in the robot code adds video frames instead of waiting.
 """
+import re
 import subprocess
 import sys
+from array import array
 from concurrent.futures import ProcessPoolExecutor
 from itertools import groupby
 from pathlib import Path
@@ -17,6 +19,7 @@ from pathlib import Path
 import numpy as np
 import pybullet as p
 import pybullet_data
+import trimesh
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "robot"))
@@ -26,7 +29,7 @@ import motion  # noqa: E402
 from kinematics import fk  # noqa: E402
 
 p.GUI = p.DIRECT  # SimRobot opens a window, draw without one instead
-from sim_robot import SimRobot  # noqa: E402
+from sim_robot import URDF, SimRobot  # noqa: E402
 
 FPS = 25
 W, H = 960, 540
@@ -35,15 +38,39 @@ RING_X, RING_RADIUS = 0.036, 0.0315  # m, the LEDs on the front of the head: mid
 ROOM = 0.45   # how bright the room is without the lamp
 WORKERS = 6   # frames drawn at the same time
 
+VIDEO_URDF = URDF.with_name("lamp_video.urdf")  # same lamp with less detail, 3x faster to draw
+DETAIL = 0.001  # m, smaller details than this are merged
+
 CLOSE = dict(target=(0.02, 0, 0.17), distance=0.75, yaw=35, pitch=-15)  # the lamp alone
 WIDE = dict(target=(0.18, 0, 0.22), distance=1.2, yaw=60, pitch=-28)    # room for the ball
+
+
+def make_video_model() -> None:
+    """write VIDEO_URDF, unless it's newer than the real model"""
+    text = URDF.read_text(encoding="utf-8")
+    meshes = [URDF.parent / name for name in re.findall(r'<visual>.*?filename="(.+?)"', text)]
+    if VIDEO_URDF.exists() and VIDEO_URDF.stat().st_mtime > max(f.stat().st_mtime for f in [URDF, *meshes]):
+        return
+
+    folder = URDF.parent / "meshes" / "video"
+    folder.mkdir(exist_ok=True)
+    for file in meshes:
+        mesh = trimesh.load(file, force="mesh")
+        grid = np.round(mesh.vertices / DETAIL).astype(int)
+        _, first, new = np.unique(grid, axis=0, return_index=True, return_inverse=True)  # one corner per grid cell
+        a, b, c = new.ravel()[mesh.faces].T
+        faces = np.stack([a, b, c], axis=1)[(a != b) & (b != c) & (c != a)]  # drop triangles that shrank to nothing
+        trimesh.Trimesh(mesh.vertices[first], faces, process=False).export(folder / file.name)
+        text = text.replace(file.relative_to(URDF.parent).as_posix(), f"meshes/video/{file.name}")
+    VIDEO_URDF.write_text(text, encoding="utf-8")
 
 
 class Recorder:
     def __init__(self, path, camera=CLOSE):
         self.path = ROOT / path
         self.camera = camera
-        self.robot = SimRobot()  # starts asleep
+        make_video_model()
+        self.robot = SimRobot(VIDEO_URDF)  # starts asleep
         self.ball = None         # (x, y, z): draws a red ball, and a green rod where the head looks
         self.now = 0.0
         self.frames = []         # (joint angles, ball, light) of every frame
@@ -111,7 +138,7 @@ def draw(job) -> bytes:
     """one frame as raw rgb"""
     q, ball, light, camera = job
     if not scene:
-        scene["robot"] = SimRobot()
+        scene["robot"] = SimRobot(VIDEO_URDF)
         p.setAdditionalSearchPath(pybullet_data.getDataPath())
         p.loadURDF("plane.urdf")
     scene["robot"]._send(q)
@@ -135,9 +162,9 @@ def draw(job) -> bytes:
         camera["target"], camera["distance"], camera["yaw"], camera["pitch"], roll=0, upAxisIndex=2)
     proj = p.computeProjectionMatrixFOV(fov=45, aspect=W / H, nearVal=0.05, farVal=10)
     _, _, image, depth, _ = p.getCameraImage(W, H, view, proj, renderer=p.ER_TINY_RENDERER)
-    image = np.reshape(np.array(image, dtype=np.uint8), (H, W, 4))[:, :, :3]
+    image = np.frombuffer(bytes(image), np.uint8).reshape(H, W, 4)[:, :, :3]  # they come as tuples, bytes() is quick
     if light is not None:
-        image = shine(image, np.reshape(depth, (H, W)), view, proj, q, np.array(light))
+        image = shine(image, np.array(array("f", depth)).reshape(H, W), view, proj, q, np.array(light))
     return image.tobytes()
 
 
@@ -147,16 +174,20 @@ def shine(image, depth, view, proj, q, light):
     pos, R = fk(q)[5]
     ring = pos + R @ [RING_X, 0, 0]
 
-    # where every pixel is in the world
-    x, y = np.meshgrid((np.arange(W) + 0.5) / W * 2 - 1, 1 - (np.arange(H) + 0.5) / H * 2)
-    points = np.stack([x, y, 2 * depth - 1, np.ones_like(x)], axis=-1) @ np.linalg.inv(proj @ view).T
-    away = points[..., :3] / points[..., 3:] - ring
+    # where every pixel is in the world, measured from the ring. x, y, z apart and float32: 5x faster
+    x = ((np.arange(W, dtype=np.float32) + 0.5) / W * 2 - 1)[None, :]
+    y = (1 - (np.arange(H, dtype=np.float32) + 0.5) / H * 2)[:, None]
+    back = np.linalg.inv(proj @ view).astype(np.float32)
+    ax, ay, az, aw = (row[0] * x + row[1] * y + row[2] * (2 * depth - 1) + row[3] for row in back)
+    ax, ay, az = (a / aw - r for a, r in zip((ax, ay, az), ring.astype(np.float32)))
 
     # a soft cone in front of the head, weaker further away
-    distance = np.linalg.norm(away, axis=-1)
-    cone = np.clip((away @ R[:, 0] / distance - 0.5) / 0.4, 0, 1)
+    distance = np.sqrt(ax * ax + ay * ay + az * az)
+    look = R[:, 0].astype(np.float32)
+    cone = np.clip(((ax * look[0] + ay * look[1] + az * look[2]) / distance - 0.5) / 0.4, 0, 1)
     glow = cone * np.minimum(1, (0.3 / distance) ** 2)
-    image = image * (ROOM + 1.1 * glow[..., None] * light.mean(axis=0))
+    color = 1.1 * light.mean(axis=0).astype(np.float32)
+    image = image * (ROOM + glow[..., None] * color)
 
     eye = np.linalg.inv(view)[:3, 3]
     if (eye - ring) @ R[:, 0] > 0:  # the camera sees the front of the ring
@@ -166,7 +197,9 @@ def shine(image, depth, view, proj, q, light):
             cx, cy, cz, cw = proj @ view @ [*led, 1]
             px, py = (cx / cw + 1) / 2 * W, (1 - cy / cw) / 2 * H
             size = 0.0035 / cw * proj[1, 1] * H / 2
-            seen = (cz / cw + 1) / 2 < depth + 0.0005  # not behind something
-            dot = ((x + 1) / 2 * W - px) ** 2 + ((1 - y) / 2 * H - py) ** 2 < size ** 2
-            image[dot & seen] = 40 + 215 * np.sqrt(color)
+            rows, cols = (slice(max(0, int(c - size)), max(0, int(c + size) + 1)) for c in (py, px))  # only near the LED
+            v, u = np.mgrid[rows, cols] + 0.5
+            seen = (cz / cw + 1) / 2 < depth[rows, cols] + 0.0005  # not behind something
+            dot = (u - px) ** 2 + (v - py) ** 2 < size ** 2
+            image[rows, cols][dot & seen] = 40 + 215 * np.sqrt(color)
     return np.clip(image, 0, 255).astype(np.uint8)
