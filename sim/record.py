@@ -113,6 +113,9 @@ def draw(job) -> bytes:
         tilt = p.getQuaternionFromAxisAngle([-look[1], look[0], 0], np.arccos(look[2]))  # up -> look
         p.resetBasePositionAndOrientation(scene["ball"], ball, [0, 0, 0, 1])
         p.resetBasePositionAndOrientation(scene["rod"], (pos + look * ROD / 2).tolist(), tilt)
+    elif "ball" in scene:  # the ball is gone: put both under the floor
+        for name in ("ball", "rod"):
+            p.resetBasePositionAndOrientation(scene[name], [0, 0, -5], [0, 0, 0, 1])
 
     view = p.computeViewMatrixFromYawPitchRoll(
         camera["target"], camera["distance"], camera["yaw"], camera["pitch"], roll=0, upAxisIndex=2)

@@ -19,3 +19,4 @@ SHAKE = [
     ([ 12, 0, 0, 0, 0, 0], 0.5),
     ([  0, 0, 0, 0, 0, 0], 0.4),
 ]
+GESTURES = {"nod": NOD, "shake": SHAKE}  # names the controller (and later the AI) can play

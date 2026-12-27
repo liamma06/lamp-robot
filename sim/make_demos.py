@@ -11,6 +11,7 @@ import sys
 import numpy as np
 
 from record import CLOSE, WIDE, Recorder  # also puts robot/ on the path
+from controller import MotionController
 from motion import gesture, move_to, rest, wake
 from poses import NOD, POSTURE, SHAKE
 from track import Tracker
@@ -75,7 +76,41 @@ def track():
     rec.save()
 
 
-DEMOS = {f.__name__: f for f in (nod, shake, wake_rest, track)}
+def companion():
+    """the controller switching between being a lamp and looking at you"""
+    desk = np.radians([0, -20, 15, 0, 24, 0]).tolist()
+
+    def face():
+        """someone sitting to the left, swaying a bit"""
+        return 0.45, 0.3 + 0.06 * np.sin(2 * rec.now), 0.4
+
+    rec = Recorder("demos/poses/companion.mp4", camera=WIDE)
+    motion = MotionController(rec.robot)
+
+    def show(text, seconds, find=lambda: None):
+        rec.label(text)
+        for _ in range(round(seconds * 50)):
+            rec.ball = find()
+            motion.tick()
+            rec.sleep(0.02)
+
+    show("asleep", 0.6)
+    motion.hold(desk)
+    show("hold(desk): wakes up, lights the desk", 4)
+    motion.play("nod")
+    show("play(nod): nods, then back to the desk", 3)
+    motion.follow(lambda: rec.ball)
+    show("follow(face): looks at you", 4, find=face)
+    motion.hold(desk)
+    show("hold(desk): back to being a lamp", 2.5)
+    motion.play("nod")
+    show("play(nod)", 0.5)
+    motion.sleep()
+    show("sleep(): drops the nod, folds down", 5)
+    rec.save()
+
+
+DEMOS = {f.__name__: f for f in (nod, shake, wake_rest, track, companion)}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(DEMOS)
