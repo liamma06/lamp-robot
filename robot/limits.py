@@ -7,6 +7,10 @@ MIN_HEIGHT = 0.16  # m, head above the bottom of the base
 REST_HEIGHT = 0.14 # m, only for the last move of rest()
 MAX_REACH = 0.27   # m, head from the middle of the base (keeps J2 under its 1.47 N*m brief-hold limit)
 
+NUM_LEDS = 24
+LED_AMPS = 0.02    # one colour of one LED at full
+MAX_AMPS = 1.0     # the whole ring. all white would be 1.44, change this once the power supply is known
+
 # smallest J3 (deg) that doesn't hit anything for each J2 (deg), from the CAD.
 # leaning J2 forward pushes the head down into the base, so J3 has to fold up with it.
 J2_DEG = [-150, -140, -130, -120, -110, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10,   0,  42]
@@ -45,6 +49,16 @@ def clamp(q: list[float], joint_limits: list[tuple[float, float]]) -> list[float
     lo, hi = j3_range(q[1], *joint_limits[2])
     q[2] = max(lo, min(hi, q[2]))
     return q
+
+
+def safe_light(colors) -> np.ndarray:
+    """24 colours (red, green, blue from 0 to 1), dimmed if together they draw too much current"""
+    colors = np.array(colors, dtype=float)
+    if colors.shape != (NUM_LEDS, 3) or not np.all(np.isfinite(colors)):
+        raise ValueError(f"need {NUM_LEDS} colours of 3 numbers")
+    colors = np.clip(colors, 0, 1)
+    amps = colors.sum() * LED_AMPS
+    return colors * min(1, MAX_AMPS / amps) if amps else colors
 
 
 def head_position(q: list[float]) -> tuple[float, float]:

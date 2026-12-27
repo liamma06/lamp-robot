@@ -1,6 +1,6 @@
 import time
 from abc import ABC, abstractmethod
-from limits import MAX_DT, MIN_HEIGHT, clamp, safe_pose
+from limits import MAX_DT, MIN_HEIGHT, clamp, safe_light, safe_pose
 
 class Robot(ABC):
     def __init__(self, limits: list[tuple[float,float]]):
@@ -31,6 +31,19 @@ class Robot(ABC):
             servos hold their position (on) or go limp (off)
         """
         pass
+
+    @abstractmethod
+    def _send_light(self, colors) -> None:
+        """
+            receives 24 safe colours (red, green, blue from 0 to 1) for the LED ring
+        """
+        pass
+
+    def write_light(self, colors) -> None:
+        """
+            every light change goes through here, so the current is always capped
+        """
+        self._send_light(safe_light(colors))
 
     def clamp(self, q: list[float]) -> list[float]:
         """

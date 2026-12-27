@@ -49,6 +49,6 @@ Lamp head: 3 x M3x8 (carrier plate to posts), 2 x M2x6 (camera clamp), 3 x M2x6 
 ## Limits to set in software
 See [robot-limits.md](robot-limits.md).
 
-The ring and camera sizes come from listings. Measure the real ones before printing the carrier plate and clamp.
+The ring and camera sizes come from listings. The ring (Funsto WS2812B, 24 LEDs) should be 72 mm across with a 54 mm hole. If it isn't, change `Lip inside dia` in the carrier plate (73 mm now, the ring plus 1). Measure the real ones before printing the carrier plate and clamp.
 
 The sim meshes and URDF match these changes.

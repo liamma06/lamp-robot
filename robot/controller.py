@@ -6,6 +6,7 @@ The one place that moves the lamp. Tell it what to do, every call returns straig
     motion.hold()               # wake up and be a lamp
     motion.play("nod")          # then back to holding
     motion.follow(find_face)    # keep looking at whatever find_face() returns
+    motion.light.set(warmth=0.9)
     motion.sleep()
 
 hold and follow are what the lamp does whenever its to-do list is empty.
@@ -15,6 +16,7 @@ import threading
 import time
 from collections import deque
 
+from light import Light
 from motion import RATE, gesture_steps, move_steps, rest_steps, wake_steps
 from poses import GESTURES, POSTURE
 from track import Tracker
@@ -42,6 +44,7 @@ class MotionController:
 
     def __init__(self, robot):
         self.robot = robot
+        self.light = Light(robot)  # on whenever the lamp is awake
         self.doing = "asleep"   # "asleep", "waking", "hold", "follow", a gesture name, "going to sleep" or "stopped"
         self.error = None       # why it stopped
         self.todo = deque()     # tasks that finish, done in order
@@ -96,30 +99,35 @@ class MotionController:
     # ---- the loop ----
 
     def tick(self) -> None:
-        """one small step of whatever the lamp is doing"""
+        """one small step of whatever the lamp is doing, and of the light"""
         with self.lock:
-            if self.todo and self.in_background:
-                self.job = None  # there's something to do: leave the background task
+            self._move()
+            self.light.on = self.background is not None or self.doing == "stopped"
+            self.light.step()
 
-            if self.job is None:
-                self.in_background = not self.todo
-                task = self.todo.popleft() if self.todo else self.background
-                if task is None:
-                    return
-                self.doing, steps = task
-                self.job = steps()
+    def _move(self) -> None:
+        if self.todo and self.in_background:
+            self.job = None  # there's something to do: leave the background task
 
-            try:
-                next(self.job)
-            except StopIteration:
-                self.job = None
-                if self.background is None and not self.todo:
-                    self.doing = "asleep"
-            except Exception as e:  # don't let one bad task kill the loop. the torque stays on, so the lamp holds still
-                logging.exception("stopped during %s", self.doing)
-                self.todo.clear()
-                self.job = self.background = None
-                self.doing, self.error = "stopped", e
+        if self.job is None:
+            self.in_background = not self.todo
+            task = self.todo.popleft() if self.todo else self.background
+            if task is None:
+                return
+            self.doing, steps = task
+            self.job = steps()
+
+        try:
+            next(self.job)
+        except StopIteration:
+            self.job = None
+            if self.background is None and not self.todo:
+                self.doing = "asleep"
+        except Exception as e:  # don't let one bad task kill the loop. the torque stays on, so the lamp holds still
+            logging.exception("stopped during %s", self.doing)
+            self.todo.clear()
+            self.job = self.background = None
+            self.doing, self.error = "stopped", e
 
     def start(self) -> None:
         """run the loop in the background"""

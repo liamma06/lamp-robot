@@ -26,12 +26,16 @@ class SimRobot(Robot):
                 self.joints.append(j)
                 limits.append((info[8],info[9]))
 
+        self.light = None #colours of the LED ring, None = never used
         super().__init__(limits) #setup robot too. 
         self.set_torque(False) #starts asleep
 
     def _send(self,q: list[float]) -> None:
         for joint_idx, angle in zip(self.joints, q):
             p.resetJointState(self.lamp_id, joint_idx, angle)
+
+    def _send_light(self, colors) -> None:
+        self.light = colors #sim/record.py draws it
 
     def set_torque(self, on: bool) -> None:
         if not on:
