@@ -1,5 +1,5 @@
 """
-Remakes the videos in demos/poses/. Run from the repo root:
+Remakes the videos in demos/poses/ and demos/talk/. Run from the repo root:
 
     sim/.venv/Scripts/python.exe sim/make_demos.py            all of them
     sim/.venv/Scripts/python.exe sim/make_demos.py nod track  just these
@@ -11,10 +11,13 @@ import sys
 import numpy as np
 
 from record import CLOSE, WIDE, Recorder  # also puts robot/ on the path
+import words
+from actions import Actions
 from controller import MotionController
 from light import Light
 from motion import gesture, move_to, rest, wake
-from poses import NOD, POSTURE, SHAKE
+from poses import GESTURES, NOD, POSTURE, SHAKE
+from pretend_ai import REPLIES, answer
 from track import Tracker
 
 DESK = np.radians([0, -20, 15, 0, 24, 0]).tolist()
@@ -148,7 +151,49 @@ def companion():
     rec.save()
 
 
-DEMOS = {f.__name__: f for f in (nod, shake, wake_rest, track, light, companion)}
+def talk(path, sentences, understand):
+    """say each sentence, show the commands it turns into, and do them"""
+    rec = Recorder(path, camera=FRONT)
+    motion = MotionController(rec.robot)
+    actions = Actions(motion, lambda: (0.55, 0.05 * np.sin(rec.now), 0.42))
+
+    def tick():
+        motion.tick()
+        rec.sleep(0.02)
+
+    for text in sentences:
+        commands = understand(text, actions.state())
+        shown = ["%s(%s)" % (name, ", ".join(f"{k}={v}" for k, v in args.items())) for name, args in commands]
+        rec.label(f"> {text}\n" + "\n".join(shown))
+        for _ in range(25):  # time to read it
+            tick()
+        ends_in_gesture = commands[-1][0] == "gesture"  # then show the swing, otherwise how it ends up
+        gesture_ticks, snapped = 0, False
+        for _ in actions.start(commands):
+            tick()
+            gesture_ticks += motion.doing in GESTURES
+            if ends_in_gesture and gesture_ticks == 17 and not snapped:  # the first swing is the biggest
+                rec.snap()
+                snapped = True
+        for _ in range(50):
+            tick()
+        if not snapped:
+            rec.snap()
+    rec.save()
+
+
+def typing():
+    """simple words, no AI"""
+    talk("demos/talk/typing.mp4", ["wake up", "brighter", "warm light", "look left", "nod", "look at me",
+                                   "look at the desk and shake", "go to sleep"], words.understand)
+
+
+def pretend_ai():
+    """whole sentences. the answers are written by hand in pretend_ai.py"""
+    talk("demos/talk/pretend_ai.mp4", REPLIES, lambda text, state: answer(text))
+
+
+DEMOS = {f.__name__: f for f in (nod, shake, wake_rest, track, light, companion, typing, pretend_ai)}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(DEMOS)

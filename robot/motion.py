@@ -5,7 +5,7 @@ steps in a row and wait until the move is done.
 """
 import time
 import numpy as np
-from limits import MAX_SPEED, MIN_HEIGHT, REST_HEIGHT
+from limits import MAX_DT, MAX_SPEED, MIN_HEIGHT, REST_HEIGHT
 from poses import POSTURE, RESTING
 
 RATE = 50 #ticks / s
@@ -33,10 +33,13 @@ def move_steps(robot, target: list[float], duration: float, min_height: float = 
         robot.write_joints(target, min_height)
         return
 
-    t0 = time.monotonic()
+    done, last = 0.0, time.monotonic()  # seconds of the move done so far
 
     while True:
-        t = min(1.0, (time.monotonic() - t0) / duration)   # 0 -> 1 through the move
+        now = time.monotonic()
+        done += min(now - last, MAX_DT)                     # a hiccup pauses the move, it doesn't skip part of it
+        last = now
+        t = min(1.0, done / duration)                       # 0 -> 1 through the move
         s = smoothstep(t)                                   # eased: slow, fast, slow
 
         pose = [a + (b - a) * s for a, b in zip(start, target)]

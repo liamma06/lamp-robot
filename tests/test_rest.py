@@ -62,6 +62,15 @@ class TestRest(unittest.TestCase):
         np.testing.assert_allclose(robot.goal_at_switch, RESTING)
         np.testing.assert_allclose(robot.goal, POSTURE)
 
+    def test_a_hiccup_doesnt_cut_a_move_short(self):
+        for hiccup_at in (20, 80, 100, 140):  # ticks. it folds down from 50 to 150
+            robot = FakeRobot(POSTURE)
+            for tick, _ in enumerate(motion.rest_steps(robot)):
+                motion.time.sleep(1 if tick == hiccup_at else 0.02)
+                robot.read_joints()  # the fake servos move a bit on every read
+            self.assertFalse(robot.torque)
+            np.testing.assert_allclose(robot.goal_at_switch, RESTING, atol=0.01)
+
     def test_rest_reaches_resting_then_cuts_torque(self):
         robot = FakeRobot(POSTURE)
         rest(robot)

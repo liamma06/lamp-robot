@@ -48,6 +48,7 @@ class Recorder:
         self.now = 0.0
         self.frames = []         # (joint angles, ball, light) of every frame
         self.labels = []         # (first frame, text)
+        self.snaps = []          # frames for the screenshots
         motion.time = base.time = self  # stands in for the time module
 
     def monotonic(self) -> float:
@@ -65,6 +66,10 @@ class Recorder:
         """text in the corner from here on"""
         self.labels.append((len(self.frames), text))
 
+    def snap(self) -> None:
+        """put this moment in a picture next to the video"""
+        self.snaps.append(len(self.frames) - 1)
+
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         ffmpeg = subprocess.Popen(
@@ -81,6 +86,11 @@ class Recorder:
         ffmpeg.stdin.close()
         if ffmpeg.wait() != 0:
             raise RuntimeError("ffmpeg failed")
+        if self.snaps:
+            pick = "+".join(f"eq(n,{n})" for n in self.snaps)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(self.path), "-frames:v", "1", "-vf",
+                            f"select='{pick}',scale=640:-1,tile=2x{(len(self.snaps) + 1) // 2}",
+                            str(self.path.with_suffix(".png"))], check=True)
         p.disconnect()
         print(f"saved {self.path} ({len(self.frames) / FPS:.1f} s)", flush=True)
 
@@ -88,8 +98,8 @@ class Recorder:
         ends = [start for start, _ in self.labels[1:]] + [len(self.frames)]
         parts = []
         for (start, text), end in zip(self.labels, ends):
-            text = text.replace(":", "\\:")
-            parts.append(f"drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='{text}':x=20:y=20:fontsize=30"
+            text = text.replace(":", "\\:").replace("'", "\u2019")  # both mean something to ffmpeg
+            parts.append(f"drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='{text}':x=20:y=20:fontsize=26"
                          f":fontcolor=white:box=1:boxcolor=black@0.5:boxborderw=8:enable='gte(n,{start})*lt(n,{end})'")
         return ",".join(parts) or "null"
 
