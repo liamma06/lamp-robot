@@ -12,8 +12,12 @@ Run everything from this `sim/` folder.
 - `python view_sim.py`: interactive 3D window with a slider per joint, live torque and collision warnings
 - `python run_sim.py`: sweeps each joint through its limits, reports self-collisions
 - `python torque_check.py`: worst-case holding torque per joint vs the STS3215 (12 V) limits
+- `python make_demos.py`: remakes the videos in `demos/poses/`. Add names to remake only those, like `python make_demos.py nod track`
+- `python record_look_at.py C`: remakes the look-at video and table for a posture (BC, C or Cup)
 
-`lamp.urdf` is the robot description the three scripts load.
+The last two need ffmpeg on PATH. `record.py` is what they share: it turns normal robot code into a video.
+
+`lamp.urdf` is the robot description all the scripts load.
 
 ## Meshes
 `meshes/` holds one STL per CAD part (exported from SolidWorks in assembly coordinates, metres): the main parts in `meshes/`, the servo internals in `meshes/servos/`. `build/gen_urdf.py` merges them per link into `meshes/links/` (visual mesh + convex-hull collision shape), which `lamp.urdf` loads. Re-export the STLs from SolidWorks whenever the CAD changes, then re-run `gen_urdf.py`.
