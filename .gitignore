@@ -38,3 +38,7 @@ ROADMAP.md
 !sim/meshes/
 !sim/meshes/**/*.stl
 !sim/meshes/**/*.STL
+
+# Simpler model for the videos (made by sim/record.py)
+sim/lamp_video.urdf
+sim/meshes/video/

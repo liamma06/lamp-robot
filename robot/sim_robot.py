@@ -3,17 +3,18 @@ from poses import RESTING
 import pybullet as p
 from pathlib import Path
 
+URDF = Path(__file__).parent.parent/"sim"/"lamp.urdf"
+
 class SimRobot(Robot):
 
-    def __init__(self):
+    def __init__(self, urdf: Path = URDF):
         """
-            Opens Pybullet, load lamp.urdf and read joint limits directly from it 
+            Opens Pybullet, load the urdf and read joint limits directly from it 
         """
 
         p.connect(p.GUI)
 
-        urdf_path = str(Path(__file__).parent.parent/"sim"/"lamp.urdf")
-        self.lamp_id = p.loadURDF(urdf_path, useFixedBase = True)
+        self.lamp_id = p.loadURDF(str(urdf), useFixedBase = True)
 
         self.joints = []
         limits = []

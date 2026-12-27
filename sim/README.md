@@ -16,7 +16,7 @@ Run everything from this `sim/` folder.
 - `python make_demos.py`: remakes the videos in `demos/poses/` and `demos/talk/`. Add names to remake only those, like `python make_demos.py nod track`
 - `python record_look_at.py C`: remakes the look-at video and table for a posture (BC, C or Cup)
 
-The video scripts need ffmpeg on PATH. `record.py` is what they share: it turns normal robot code into a video.
+The video scripts need ffmpeg on PATH. `record.py` is what they share: it turns normal robot code into a video. It draws a simpler copy of the lamp (`lamp_video.urdf`), which it makes by itself and remakes when the model changes.
 
 `lamp.urdf` is the robot description all the scripts load.
 
