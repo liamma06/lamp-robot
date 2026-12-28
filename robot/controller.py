@@ -16,6 +16,8 @@ import threading
 import time
 from collections import deque
 
+import numpy as np
+
 from light import Light
 from motion import RATE, gesture_steps, move_steps, rest_steps, wake_steps
 from poses import GESTURES, POSTURE
@@ -24,7 +26,8 @@ from track import Tracker
 
 def hold_steps(robot, pose):
     """glide to pose and stay there. yields True once it's there"""
-    yield from move_steps(robot, pose, 1.0)
+    there = np.allclose(robot.read_joints(), pose, atol=0.05)
+    yield from move_steps(robot, pose, 0 if there else 1.0)  # after a nod it's already there: no need to wait
     while True:
         yield True
 

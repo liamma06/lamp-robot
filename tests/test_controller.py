@@ -64,6 +64,16 @@ class TestController(unittest.TestCase):
         self.assertEqual(self.did, ["waking", "hold", "nod", "hold"])
         np.testing.assert_allclose(self.robot.goal, DESK, atol=1e-6)
 
+    def test_no_wait_after_a_nod(self):
+        """hold is already where it should be, so the next command doesn't have to wait"""
+        self.motion.hold(DESK)
+        self.run_for(5)
+        self.motion.play("nod")
+        while self.motion.busy:
+            self.run_for(0.02)
+        self.run_for(0.1)
+        self.assertTrue(self.motion.arrived)
+
     def test_switches_between_hold_and_follow(self):
         self.motion.hold(DESK)
         self.run_for(4)
