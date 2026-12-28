@@ -3,7 +3,7 @@ Records the sim lamp to an mp4 (needs ffmpeg on PATH). Run normal robot code, th
 
     rec = Recorder("demos/poses/nod.mp4")
     rec.label("nod")
-    gesture(rec.robot, NOD)
+    run(gesture_steps(rec.robot, NOD))
     rec.save()
 
 Time is fake: every sleep in the robot code adds video frames instead of waiting.

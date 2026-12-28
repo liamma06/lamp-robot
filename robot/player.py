@@ -1,6 +1,6 @@
 import time
 import csv
-from motion import move_to
+from motion import move_steps, run
 from recorder import RECORDINGS_DIR
 
 def load(name: str) -> list[tuple[float,list[float]]]:
@@ -33,7 +33,7 @@ def play(robot, name: str, speed = 1.0):
         return
 
     #ease first q
-    move_to(robot, frames[0][1], 1.0) 
+    run(move_steps(robot, frames[0][1], 1.0))
 
     t0 = time.monotonic()
 

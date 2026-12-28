@@ -8,7 +8,7 @@ from test_limits import LIMITS  # also puts robot/ on the path
 import base
 import motion
 from limits import MIN_HEIGHT, head_position
-from motion import gesture, move_to, rest, wake
+from motion import gesture_steps, move_steps, rest_steps, run, wake_steps
 from poses import NOD, POSTURE, RESTING, SHAKE
 
 
@@ -57,7 +57,7 @@ class TestRest(unittest.TestCase):
         robot = FakeRobot(RESTING)
         robot.torque = False
         robot.goal = [0.0] * 6  # old goal, would make the lamp jump
-        wake(robot)
+        run(wake_steps(robot))
         self.assertTrue(robot.torque)
         np.testing.assert_allclose(robot.goal_at_switch, RESTING)
         np.testing.assert_allclose(robot.goal, POSTURE)
@@ -73,7 +73,7 @@ class TestRest(unittest.TestCase):
 
     def test_rest_reaches_resting_then_cuts_torque(self):
         robot = FakeRobot(POSTURE)
-        rest(robot)
+        run(rest_steps(robot))
         self.assertFalse(robot.torque)
         np.testing.assert_allclose(np.degrees(robot.q_at_switch), [0, 42, -30, 0, 26, 0], atol=0.5)  # had stopped
 
@@ -81,7 +81,7 @@ class TestRest(unittest.TestCase):
         robot = FakeRobot(POSTURE)
         heights = []
         robot._send = lambda q: (heights.append(head_position(q)[0]), setattr(robot, "goal", q))
-        move_to(robot, RESTING, 2.0)
+        run(move_steps(robot, RESTING, 2.0))
         self.assertGreaterEqual(min(heights), MIN_HEIGHT)
         self.assertLess(min(heights), MIN_HEIGHT + 0.01)  # it did go down, then got stopped
 
@@ -89,7 +89,7 @@ class TestRest(unittest.TestCase):
         robot = FakeRobot(POSTURE)
         robot.stuck = True
         with self.assertRaises(RuntimeError):
-            rest(robot)
+            run(rest_steps(robot))
         self.assertTrue(robot.torque)
 
     def test_gestures_move_one_joint_and_come_back(self):
@@ -97,7 +97,7 @@ class TestRest(unittest.TestCase):
             robot = FakeRobot(POSTURE)
             goals = []
             robot._send = lambda q: (goals.append(q), setattr(robot, "goal", q))
-            gesture(robot, steps)
+            run(gesture_steps(robot, steps))
             moved = np.degrees(np.ptp(goals, axis=0))
             self.assertGreater(moved[joint], 20)
             self.assertLess(np.delete(moved, joint).max(), 0.01)

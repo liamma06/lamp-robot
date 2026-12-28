@@ -54,7 +54,7 @@ class Robot(ABC):
     def write_joints(self, q: list[float], min_height: float = MIN_HEIGHT) -> None:
         """
             every move goes through here, so every move is checked by safe_pose.
-            one call only moves a small step: use move_to to go to a pose
+            one call only moves a small step: use move_steps to go to a pose
         """
         now = time.monotonic()
         dt = now - self.last_time

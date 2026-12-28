@@ -1,7 +1,7 @@
 """
 The moves. Each *_steps function does one small step, then pauses at `yield`, so the
-controller can do other things in between. move_to, gesture, wake and rest run all the
-steps in a row and wait until the move is done.
+controller can do other things in between. To do a whole move and wait until it's done:
+run(move_steps(robot, target, duration))
 """
 import time
 import numpy as np
@@ -29,17 +29,13 @@ def move_steps(robot, target: list[float], duration: float, min_height: float = 
     min_duration = 1.5 * biggest / MAX_SPEED  
     duration = max(duration, min_duration)
 
-    if duration == 0:   
-        robot.write_joints(target, min_height)
-        return
-
     done, last = 0.0, time.monotonic()  # seconds of the move done so far
 
     while True:
         now = time.monotonic()
         done += min(now - last, MAX_DT)                     # a hiccup pauses the move, it doesn't skip part of it
         last = now
-        t = min(1.0, done / duration)                       # 0 -> 1 through the move
+        t = min(1.0, done / duration) if duration else 1.0  # 0 -> 1 through the move
         s = smoothstep(t)                                   # eased: slow, fast, slow
 
         pose = [a + (b - a) * s for a, b in zip(start, target)]
@@ -50,10 +46,10 @@ def move_steps(robot, target: list[float], duration: float, min_height: float = 
         yield
 
 
-def gesture_steps(robot, steps):
+def gesture_steps(robot, rows):
     """play a gesture from poses.py (NOD, SHAKE), starting from wherever the lamp is"""
     start = np.array(robot.read_joints())
-    for offset, seconds in steps:
+    for offset, seconds in rows:
         yield from move_steps(robot, (start + np.radians(offset)).tolist(), seconds)
 
 
@@ -85,19 +81,3 @@ def rest_steps(robot):
     if not np.allclose(robot.read_joints(), robot.clamp(RESTING), atol=0.1):
         raise RuntimeError("didn't reach the resting pose, torque left on so the lamp doesn't drop")
     robot.set_torque(False)
-
-
-def move_to(robot, target: list[float], duration: float, min_height: float = MIN_HEIGHT) -> None:
-    run(move_steps(robot, target, duration, min_height))
-
-
-def gesture(robot, steps) -> None:
-    run(gesture_steps(robot, steps))
-
-
-def wake(robot) -> None:
-    run(wake_steps(robot))
-
-
-def rest(robot) -> None:
-    run(rest_steps(robot))
