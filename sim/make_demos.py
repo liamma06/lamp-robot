@@ -15,7 +15,7 @@ import words
 from actions import Actions
 from controller import MotionController
 from light import Light
-from motion import gesture, move_to, rest, wake
+from motion import gesture_steps, move_steps, rest_steps, run, wake_steps
 from poses import GESTURES, NOD, POSTURE, SHAKE
 from pretend_ai import REPLIES, answer
 from pretend_room import pretend_room
@@ -29,7 +29,7 @@ def nod():
     rec = Recorder("demos/poses/nod.mp4", camera={**CLOSE, "yaw": 20, "pitch": -10})
     rec.robot._send(POSTURE)
     rec.sleep(0.5)
-    gesture(rec.robot, NOD)
+    run(gesture_steps(rec.robot, NOD))
     rec.sleep(0.5)
     rec.save()
 
@@ -38,7 +38,7 @@ def shake():
     rec = Recorder("demos/poses/shake.mp4", camera={**CLOSE, "yaw": 60, "pitch": -20})
     rec.robot._send(POSTURE)
     rec.sleep(0.5)
-    gesture(rec.robot, SHAKE)
+    run(gesture_steps(rec.robot, SHAKE))
     rec.sleep(0.5)
     rec.save()
 
@@ -48,14 +48,14 @@ def wake_rest():
     rec.label("off (resting)")
     rec.sleep(0.6)
     rec.label("wake()")
-    wake(rec.robot)
+    run(wake_steps(rec.robot))
     rec.sleep(0.6)
     for name, pose in (("A", [60, -20, 15, 0, 20, 0]), ("B", [-40, -40, 45, 25, -10, 20])):
         rec.label(f"move to pose {name}")
-        move_to(rec.robot, np.radians(pose).tolist(), 1.0)
+        run(move_steps(rec.robot, np.radians(pose).tolist(), 1.0))
         rec.sleep(0.6)
     rec.label("rest() from pose B")
-    rest(rec.robot)
+    run(rest_steps(rec.robot))
     rec.sleep(1.0)
     rec.save()
 

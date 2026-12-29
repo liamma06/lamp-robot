@@ -4,7 +4,7 @@ from kinematics import fk
 MAX_SPEED = 1.5    # rad/s
 MAX_DT = 0.1       # s, longest gap between two writes that counts as one motion
 MIN_HEIGHT = 0.16  # m, head above the bottom of the base
-REST_HEIGHT = 0.14 # m, only for the last move of rest()
+REST_HEIGHT = 0.14 # m, only for the last move of rest_steps()
 MAX_REACH = 0.27   # m, head from the middle of the base (keeps J2 under its 1.47 N*m brief-hold limit)
 
 NUM_LEDS = 24

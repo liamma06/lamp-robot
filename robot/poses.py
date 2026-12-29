@@ -3,7 +3,7 @@ import numpy as np
 # full poses, J1..J6
 POSTURE = np.radians([0, -20, 15, 0, 0, 0]).tolist()          # awake (option C in demos/posture/posture_options.png)
 # asleep: folded like the 3D build, head 145 mm up and 14 deg down, 2 mm of room at the wrist.
-# below the normal 160 mm height rule, so only rest() can go here
+# below the normal 160 mm height rule, so only rest_steps() can go here
 RESTING = np.radians([0, 42, -30, 0, 26, 0]).tolist()
 
 # gestures: (degrees to add to the starting pose J1..J6, seconds to get there)

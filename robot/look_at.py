@@ -1,7 +1,7 @@
 import numpy as np
 from kinematics import JOINTS, fk, rot
 from limits import clamp
-from motion import move_to
+from motion import move_steps, run
 
 FOV_HALF = np.radians(30)  # camera half field of view: a target inside is already "seen"
 MAX_ROLL = np.radians(35)  # a head-only glance may roll J4/J6 this much, more looks like a twist
@@ -156,5 +156,5 @@ def look_at(robot, target, duration: float = 0.5) -> str:
     q = robot.read_joints()
     pose = glance(q, target, robot.limits)
     how = "glance" if pose else "turn"
-    move_to(robot, pose or turn(q, target, robot.limits), duration)
+    run(move_steps(robot, pose or turn(q, target, robot.limits), duration))
     return how
