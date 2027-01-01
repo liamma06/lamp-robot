@@ -15,6 +15,7 @@ JOINTS = [
 def rot(axis: list[float], angle: float) -> np.ndarray:
     """
         3x3 rotation matix for spinning angle about axis
+        rodrigues rotation formula
     """
 
     k = np.array(axis) / np.linalg.norm(axis)
